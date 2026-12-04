@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latency Replay</title>
+<style>
+  :root {
+    --bg: #fcfcfb; --panel: #ffffff; --ink: #0b0b0b; --ink2: #52514e; --muted: #8a8984; --grid: #e4e3df;
+    --good: #0b8f4d; --bad: #c7352f; --late: #8a8984; --accent: #2a78d6;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #141413; --panel: #1c1c1b; --ink: #f0efec; --ink2: #c3c2b7; --muted: #8a8984; --grid: #2f2e2b;
+    --good: #2fbf71; --bad: #e66767; --late: #8a8984; --accent: #3987e5; } }
+  :root[data-theme="dark"] {
+    --bg: #141413; --panel: #1c1c1b; --ink: #f0efec; --ink2: #c3c2b7; --muted: #8a8984; --grid: #2f2e2b;
+    --good: #2fbf71; --bad: #e66767; --late: #8a8984; --accent: #3987e5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; padding: 18px 24px 8px; }
+  h1 { font-size: 22px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { color: var(--ink2); font-size: 14px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;
+           background: var(--bad); color: #fff; margin-left: 8px; letter-spacing: .04em; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 8px 24px 14px;
+              border-bottom: 1px solid var(--grid); }
+  .controls label { color: var(--ink2); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--grid);
+           background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); min-width: 84px; }
+  select, input[type=range] { accent-color: var(--accent); }
+  select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--grid); background: var(--panel); color: var(--ink); }
+  .lat { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; min-width: 66px; display: inline-block; }
+  .tier { color: var(--muted); font-size: 12px; }
+  main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 16px 24px; }
+  .card { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .card h2 { font-size: 14px; margin: 0 0 6px; color: var(--ink2); font-weight: 600; }
+  canvas { width: 100%; display: block; }
+  .full { grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: right; color: var(--muted); font-weight: 500; font-size: 12px; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--grid); }
+  td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: -1px; }
+  td.pnl { font-weight: 700; color: var(--ink); }
+  .legend-dots span { display: inline-flex; align-items: center; gap: 5px; margin-right: 14px; color: var(--ink2); font-size: 12px; }
+  .legend-dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  footer { color: var(--muted); font-size: 12px; padding: 4px 24px 22px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px; } header, .controls, footer { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fast enough to matter: latency vs adverse selection</h1>
+  <span class="sub" id="dataLabel"></span>
+</header>
+<div class="controls">
+  <button class="primary" id="play">Play</button>
+  <button id="restart">Restart</button>
+  <label>Replay speed
+    <select id="speed">
+      <option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="1" selected>1× (real time)</option>
+      <option value="4">4×</option><option value="16">16×</option>
+    </select>
+  </label>
+  <label>Own infrastructure latency
+    <input type="range" id="infra" min="0" max="100" value="30" style="width:220px">
+    <span class="lat" id="infraVal"></span><span class="tier" id="tier"></span>
+  </label>
+  <label>Rival
+    <select id="rival"><option value="inf">none (market's clock only)</option><option value="0.05">reacts after 50 µs</option>
+      <option value="0.01">reacts after 10 µs</option></select>
+  </label>
+</div>
+<main>
+  <div class="card">
+    <h2>QQQ best bid / ask (cents) — replay cursor</h2>
+    <canvas id="price" height="230"></canvas>
+  </div>
+  <div class="card">
+    <h2>Cumulative ticks saved vs a market maker with no model</h2>
+    <canvas id="pnl" height="230"></canvas>
+  </div>
+  <div class="card full">
+    <h2>Anatomy of the latest price move: when does each model's quote pull land? (log time after the book update)</h2>
+    <canvas id="anatomy" height="170"></canvas>
+    <div class="legend-dots"><span><i style="background:var(--good)"></i>landed before the move: quote pulled in time</span>
+      <span><i style="background:var(--bad)"></i>landed after the move: stale quote picked off</span></div>
+  </div>
+  <div class="card full">
+    <h2>Scoreboard (so far in the replay)</h2>
+    <table id="board"><thead><tr><th>Model</th><th>Inference</th><th>Total latency</th><th>Accuracy</th>
+      <th>Saved (in time, right)</th><th>Wrong pulls</th><th>Too late</th><th>Ticks saved</th></tr></thead><tbody></tbody></table>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="demo_data.js"></script>
+<script>
+(() => {
+  const D = window.DEMO_DATA;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const N = D.t_ms.length, T_END = D.t_ms[N - 1] + 50;
+  const fmtLat = ms => ms < 0.001 ? (ms * 1e6).toFixed(0) + " ns" : ms < 1 ? (ms * 1e3).toFixed(ms < 0.01 ? 2 : 1) + " µs" : ms.toFixed(2) + " ms";
+  document.getElementById("dataLabel").innerHTML =
+    `${D.symbol} · ${D.synthetic ? "synthetic placeholder data" : D.day + " (out-of-sample) from " + D.start + " ET"} · ${N.toLocaleString()} decisions · inference latencies: ${D.latency_source}` +
+    (D.synthetic ? '<span class="badge">SYNTHETIC — NOT RESULTS</span>' : "");
+  document.getElementById("foot").textContent =
+    "Replay of saved model predictions on held-out data. At each book update a model predicts the next mid move and pulls the quote about to be run over; " +
+    `the pull lands after its inference time plus your infrastructure latency. +1 tick if right and in time, −${D.cost_ticks} if wrong and in time, 0 if the move came first (picked off, as with no model). ` +
+    "1 lot, non-reactive replay, no queue position or fees: it isolates the latency effect, it is not a PnL estimate.";
+
+  // ---- state ----
+  let infraMs = 0.01, rivalMs = Infinity, playing = false, tNow = 0, lastWall = null;
+  const sliderToMs = v => Math.pow(10, -3 + 5 * v / 100);        // 1 µs .. 100 ms, log scale
+  const tierOf = ms => ms < 0.01 ? "FPGA / co-located hardware" : ms < 0.3 ? "co-located software" : ms < 5 ? "nearby data centre" : "remote / retail";
+  let lanes = [];
+
+  function recompute() {
+    lanes = D.models.map(m => {
+      const L = infraMs + m.latency_us / 1000, p = D.p[m.key];
+      const res = new Array(N), when = new Array(N);
+      let correct = 0;
+      for (let i = 0; i < N; i++) {
+        const right = (p[i] > 0.5) === (D.y[i] === 1);
+        correct += right;
+        const deadline = right ? Math.min(D.dt_ms[i], rivalMs) : D.dt_ms[i];
+        const inTime = L < deadline;
+        res[i] = right ? (inTime ? 1 : 0) : (inTime ? -D.cost_ticks : 0);
+        when[i] = D.t_ms[i] + Math.min(L, D.dt_ms[i]);              // when the outcome is known
+      }
+      const order = [...when.keys()].sort((a, b) => when[a] - when[b]);
+      const cumT = [], cumV = []; let s = 0;
+      for (const i of order) { s += res[i]; cumT.push(when[i]); cumV.push(s); }
+      return { m, L, res, when, cumT, cumV, acc: correct / N };
+    });
+  }
+
+  // ---- canvas helpers ----
+  function setup(c) {
+    const r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.getAttribute("height");
+    if (c.width !== w * r) { c.width = w * r; c.height = h * r; c.style.height = h + "px"; }
+    const g = c.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+    return { g, w, h: +h };
+  }
+  const bisect = (a, x) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; a[m] <= x ? lo = m + 1 : hi = m; } return lo; };
+
+  function drawPrice() {
+    const { g, w, h } = setup(document.getElementById("price"));
+    const k = Math.max(1, bisect(D.t_ms, tNow));
+    const lo = Math.max(0, k - 400);                                  // show the last ~400 decisions
+    const t0 = D.t_ms[lo], t1 = Math.max(D.t_ms[k - 1], t0 + 1);
+    let mn = Infinity, mx = -Infinity;
+    for (let i = lo; i < k; i++) { mn = Math.min(mn, D.bid[i]); mx = Math.max(mx, D.ask[i]); }
+    mn -= 1; mx += 1;
+    const X = t => 46 + (w - 56) * (t - t0) / (t1 - t0), Y = v => 10 + (h - 34) * (1 - (v - mn) / (mx - mn));
+    g.strokeStyle = css("--grid"); g.fillStyle = css("--muted"); g.font = "11px sans-serif"; g.lineWidth = 1;
+    for (let v = Math.ceil(mn); v <= mx; v += Math.max(1, Math.round((mx - mn) / 5))) {
+      g.beginPath(); g.moveTo(46, Y(v)); g.lineTo(w - 10, Y(v)); g.stroke(); g.fillText(v.toFixed(0), 2, Y(v) + 4);
+    }
+    for (const [arr, col] of [[D.bid, "#2a78d6"], [D.ask, "#eb6834"]]) {
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+      for (let i = lo; i < k; i++) { const x = X(D.t_ms[i]), y = Y(arr[i]); i === lo ? g.moveTo(x, y) : (g.lineTo(x, Y(arr[i - 1])), g.lineTo(x, y)); }
+      g.stroke();
+    }
+    g.fillStyle = css("--ink2"); g.fillText(`t = ${(tNow / 1000).toFixed(2)} s`, w - 80, h - 6);
+    g.fillStyle = "#2a78d6"; g.fillText("bid", 50, h - 6); g.fillStyle = "#eb6834"; g.fillText("ask", 78, h - 6);
+  }
+
+  function drawPnl() {
+    const { g, w, h } = setup(document.getElementById("pnl"));
+    let mn = 0, mx = 1;
+    for (const l of lanes) { const v = l.cumV; if (v.length) { mn = Math.min(mn, ...v); mx = Math.max(mx, ...v); } }
+    const X = t => 40 + (w - 150) * t / T_END, Y = v => 10 + (h - 30) * (1 - (v - mn) / (mx - mn || 1));
+    g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--muted"); g.font = "11px sans-serif";
+    for (let j = 0; j <= 4; j++) { const v = mn + (mx - mn) * j / 4; g.beginPath(); g.moveTo(40, Y(v)); g.lineTo(w - 110, Y(v)); g.stroke(); g.fillText(v.toFixed(0), 2, Y(v) + 4); }
+    g.strokeStyle = css("--ink2"); g.beginPath(); g.moveTo(40, Y(0)); g.lineTo(w - 110, Y(0)); g.stroke();
+    const labels = [];
+    for (const l of lanes) {
+      const n = bisect(l.cumT, tNow);
+      g.strokeStyle = l.m.color; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(0));
+      const step = Math.max(1, Math.floor(n / 1500));
+      for (let i = 0; i < n; i += step) g.lineTo(X(l.cumT[i]), Y(l.cumV[i]));
+      const last = n ? l.cumV[n - 1] : 0; g.lineTo(X(tNow), Y(last)); g.stroke();
+      labels.push({ y: Y(last), text: `${l.m.label.split(",")[0].replace(" + raw window", "")} ${last.toFixed(0)}`, color: l.m.color });
+    }
+    labels.sort((a, b) => a.y - b.y);                                 // end labels: keep >= 15 px apart
+    for (let j = 1; j < labels.length; j++) labels[j].y = Math.max(labels[j].y, labels[j - 1].y + 15);
+    const lx = Math.min(X(tNow), w - 108) + 6;
+    g.font = "12px sans-serif";
+    for (const lb of labels) { g.fillStyle = lb.color; g.fillRect(lx, lb.y - 5, 8, 3); g.fillStyle = css("--ink"); g.fillText(lb.text, lx + 12, lb.y); }
+  }
+
+  function drawAnatomy() {
+    const { g, w, h } = setup(document.getElementById("anatomy"));
+    let i = bisect(D.t_ms, tNow) - 1;                                // latest decision whose move has happened
+    while (i > 0 && D.t_ms[i] + D.dt_ms[i] > tNow) i--;
+    if (i < 0) return;
+    const lo = Math.log10(0.0005), hi = Math.log10(200);
+    const X = ms => 150 + (w - 170) * (Math.log10(Math.max(ms, 0.0005)) - lo) / (hi - lo);
+    g.font = "11px sans-serif"; g.fillStyle = css("--muted"); g.strokeStyle = css("--grid");
+    for (const [ms, lab] of [[0.001, "1 µs"], [0.01, "10 µs"], [0.1, "100 µs"], [1, "1 ms"], [10, "10 ms"], [100, "100 ms"]]) {
+      g.beginPath(); g.moveTo(X(ms), 8); g.lineTo(X(ms), h - 18); g.stroke(); g.fillText(lab, X(ms) - 12, h - 4);
+    }
+    const mv = D.dt_ms[i];
+    g.strokeStyle = css("--ink"); g.lineWidth = 2; g.setLineDash([5, 4]);
+    g.beginPath(); g.moveTo(X(mv), 6); g.lineTo(X(mv), h - 18); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css("--ink"); g.fillText(`price moved ${D.y[i] ? "up" : "down"} after ${fmtLat(mv)}`, Math.min(X(mv) + 6, w - 170), 16);
+    if (rivalMs < Infinity) { g.strokeStyle = css("--bad"); g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(rivalMs), 22); g.lineTo(X(rivalMs), h - 18); g.stroke(); g.setLineDash([]); g.fillStyle = css("--bad"); g.fillText("rival", X(rivalMs) + 4, 32); }
+    lanes.forEach((l, j) => {
+      const y = 40 + j * ((h - 66) / Math.max(1, lanes.length - 1));
+      const right = (D.p[l.m.key][i] > 0.5) === (D.y[i] === 1);
+      const inTime = l.L < (right ? Math.min(mv, rivalMs) : mv);
+      g.fillStyle = css("--ink2"); g.fillText(l.m.label.split(",")[0], 6, y + 4);
+      g.strokeStyle = l.m.color; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0.0005), y); g.lineTo(X(l.L), y); g.stroke();
+      g.fillStyle = inTime ? css("--good") : css("--bad"); g.beginPath(); g.arc(X(l.L), y, 6, 0, 7); g.fill();
+      g.fillStyle = css("--ink2");
+      g.fillText(`${fmtLat(l.L)} · predicted ${D.p[l.m.key][i] > 0.5 ? "up" : "down"} ${right ? "✓" : "✗"}${inTime ? "" : " · too late"}`, X(l.L) + 10, y + 4);
+    });
+  }
+
+  function drawBoard() {
+    const tb = document.querySelector("#board tbody");
+    tb.innerHTML = lanes.map(l => {
+      let saved = 0, wrong = 0, late = 0, sum = 0, seen = 0, right = 0;
+      for (let i = 0; i < N && l.when[i] <= tNow; i++) {
+        seen++; const r = l.res[i]; sum += r;
+        if (r > 0) saved++; else if (r < 0) wrong++; else late++;
+        right += (D.p[l.m.key][i] > 0.5) === (D.y[i] === 1);
+      }
+      return `<tr><td><span class="sw" style="background:${l.m.color}"></span>${l.m.label}</td>` +
+        `<td>${fmtLat(l.m.latency_us / 1000)}</td><td>${fmtLat(l.L)}</td><td>${seen ? (100 * right / seen).toFixed(1) + "%" : "–"}</td>` +
+        `<td>${saved}</td><td>${wrong}</td><td>${late}</td><td class="pnl">${sum.toFixed(1)}</td></tr>`;
+    }).join("");
+  }
+
+  function draw() { drawPrice(); drawPnl(); drawAnatomy(); drawBoard(); }
+
+  function tick(ts) {
+    if (playing) {
+      if (lastWall !== null) tNow = Math.min(T_END, tNow + (ts - lastWall) * +document.getElementById("speed").value);
+      lastWall = ts;
+      if (tNow >= T_END) { playing = false; document.getElementById("play").textContent = "Play"; }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const infra = document.getElementById("infra");
+  function onInfra() {
+    infraMs = sliderToMs(+infra.value);
+    document.getElementById("infraVal").textContent = fmtLat(infraMs);
+    document.getElementById("tier").textContent = tierOf(infraMs);
+    recompute(); draw();
+  }
+  infra.addEventListener("input", onInfra);
+  document.getElementById("rival").addEventListener("change", e => { rivalMs = e.target.value === "inf" ? Infinity : +e.target.value; recompute(); draw(); });
+  document.getElementById("play").addEventListener("click", e => {
+    playing = !playing; lastWall = null; e.target.textContent = playing ? "Pause" : "Play";
+    if (playing && tNow >= T_END) tNow = 0;
+  });
+  document.getElementById("restart").addEventListener("click", () => { tNow = 0; lastWall = null; draw(); });
+  window.addEventListener("resize", draw);
+  window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); document.getElementById("play").click(); } });
+  const h = new URLSearchParams(location.hash.slice(1));          // e.g. index.html#t=60&infra=0.05
+  if (h.get("t")) tNow = Math.min(T_END, 1000 * +h.get("t"));
+  if (h.get("infra")) infra.value = Math.round(100 * (Math.log10(+h.get("infra")) + 3) / 5);
+  onInfra();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
