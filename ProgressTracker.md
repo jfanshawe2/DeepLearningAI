@@ -47,3 +47,12 @@
 
 18/11: FI-2010 seeds 1-2 done: weighted F1 mean 82.08 / 72.38 / 78.62 (3 seeds) vs paper 83.40 / 72.82 / 80.35.
   z-score files: 82.34 (k=10), 72.88 (k=20, matches paper); k=50 z-score run interrupted at epoch 21, to re-run.
+
+04/12: external data drive failed; all code/results were safe in git. Rebuild without raw files on disk:
+  ITCH days are streamed from emi.nasdaq.com in parallel byte ranges straight into the parser (code/run_rebuild.sh).
+  Added untouched out-of-sample days Dec 16-18 2025 + Jun 12 2026 (code/models/score_oos.py).
+- Literature sweep (3 agents): research/H1 pruning/quantisation, H2 latency-aware architectures, H3 fine-tuning/transfer.
+- Built experiments A-D (code/compress, code/runtime, code/sim/cascade.py, code/models/pretrain_deeplob.py):
+  A lottery-ticket pruning, B int8 PTQ/QAT with a NEON C runtime, C deadline-aware cascade, D multi-symbol
+  pre-training + fine-tuning + distillation. C runtime (random weights): MLP 0.49 us float / 0.33 us int8,
+  tiny conv 1.53 / 0.73 us, vs 10.5 / 21.9 us in TorchScript. Running overnight (code/run_overnight2.sh).

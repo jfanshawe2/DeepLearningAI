@@ -83,17 +83,20 @@ def encode(X, st):
 class Split:
     """Concatenated normalised books for some stock-days, plus the sample rows pointing into them."""
 
-    def __init__(self, days, prev_stats, limit=None, seed=0):
+    def __init__(self, days, prev_stats, limit=None, seed=0, symbols=None, per_day_limit=None):
         prices, sizes, gidx, ys, syms, blks, ab, off = [], [], [], [], [], [], [], 0
         self.stats = {}
+        rng = np.random.default_rng(seed)
         for d in days:
-            for s in config.SYMBOLS:
+            for s in (symbols or config.SYMBOLS):
                 ts, X = raw_book(d, s)
                 st_today = stats(X)
                 st = prev_stats.get(s, st_today)
                 self.stats[s] = st_today
                 prev_stats[s] = st_today
                 f = pl.read_parquet(FEAT_DIR / d / f"{s}.parquet", columns=["ts", "y_next"])
+                if per_day_limit and f.height > per_day_limit:  # random subset of rows per stock-day
+                    f = f[np.sort(rng.choice(f.height, per_day_limit, replace=False))]
                 i = np.searchsorted(ts, f["ts"].to_numpy())
                 assert (ts[i] == f["ts"].to_numpy()).all() and i.min() >= T - 1, (d, s)
                 Pi, Sz, a, b = encode(X, st)

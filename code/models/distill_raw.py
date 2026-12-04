@@ -34,30 +34,37 @@ TEACH_DIR = config.DATA_DIR / "teachers"
 OUT = config.RESULTS_DIR / "distill_raw"
 
 
-def build():
+def raw_windows(sp):
+    """(n_rows, K, 4L) float16 raw-book windows for the rows of a train_deeplob_itch.Split."""
     from models.students import K, L
-    from models.train_deeplob_itch import PRICE, Split
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    from models.train_deeplob_itch import PRICE
     cols = np.arange(4 * L)                       # levels 1..L in COLS order (ap, as, bp, bs per level)
     pcols = cols[PRICE[cols]]                     # ap_i, bp_i -> positions in the int16 price array
     pidx = np.cumsum(PRICE) - 1                   # column -> index among price columns
     sidx = np.cumsum(~PRICE) - 1
     p_sel, s_sel = pidx[pcols], sidx[cols[~PRICE[cols]]]
+    is_p = PRICE[cols]
+    n = len(sp)
+    out = np.empty((n, K, 4 * L), np.float16)
+    offs = np.arange(-K + 1, 1)
+    for i in range(0, n, 200_000):
+        g = sp.gidx[i:i + 200_000][:, None] + offs[None, :]           # (b, K)
+        P = sp.P[g][:, :, p_sel].astype(np.float32)                      # (b, K, 2L) cents rel. to ref
+        mid = (P[:, -1, 0] + P[:, -1, 1]) / 2                            # ap1, bp1 of the current update
+        w = np.empty((len(g), K, 4 * L), np.float32)
+        w[:, :, is_p] = np.clip(P - mid[:, None, None], -20, 20)
+        w[:, :, ~is_p] = sp.S[g][:, :, s_sel]
+        out[i:i + 200_000] = w
+    return out
+
+
+def build():
+    from models.train_deeplob_itch import Split
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
     prev = {}
     for name in ("train", "val", "test"):
         sp = Split(config.SPLIT[name], prev)
-        n = len(sp)
-        out = np.empty((n, K, 4 * L), np.float16)
-        offs = np.arange(-K + 1, 1)
-        is_p = PRICE[cols]
-        for i in range(0, n, 200_000):
-            g = sp.gidx[i:i + 200_000][:, None] + offs[None, :]           # (b, K)
-            P = sp.P[g][:, :, p_sel].astype(np.float32)                      # (b, K, 2L) cents rel. to ref
-            mid = (P[:, -1, 0] + P[:, -1, 1]) / 2                            # ap1, bp1 of the current update
-            w = np.empty((len(g), K, 4 * L), np.float32)
-            w[:, :, is_p] = np.clip(P - mid[:, None, None], -20, 20)
-            w[:, :, ~is_p] = sp.S[g][:, :, s_sel]
-            out[i:i + 200_000] = w
+        out = raw_windows(sp)
         y_ref = fe.load(config.SPLIT[name], config.SYMBOLS)["y_next"].to_numpy()
         assert (y_ref == sp.y).all(), f"row order mismatch in {name}"
         np.save(RAW_DIR / f"{name}.npy", out)
@@ -134,6 +141,11 @@ def train(threads, seeds, alpha):
                                  epochs=ep + 1, val_loss=best, seconds=time.time() - t0))
                 if seed == seeds[0]:
                     np.save(PRED_DIR / f"student_{arch}_{var}_test.npy", p.astype(np.float32))
+                    with torch.no_grad():  # validation-day predictions and weights, for cascade / compression
+                        pv = torch.softmax(model(*D["val"][:3]), 1)[:, 1].numpy()
+                    np.save(PRED_DIR / f"student_{arch}_{var}_val.npy", pv.astype(np.float32))
+                    (config.DATA_DIR / "students").mkdir(parents=True, exist_ok=True)
+                    torch.save(model.state_dict(), config.DATA_DIR / "students" / f"student_{arch}_{var}.pt")
             accs = np.array([r["acc"] for r in runs])
             key = f"{arch}_{var}"
             res[key] = dict(arch=arch, teacher=t, alpha=a, params=sum(q.numel() for q in model.parameters()),

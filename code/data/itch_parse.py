@@ -111,7 +111,7 @@ def parse_chunk(buf, n, locate_map, targets, out_ts, out_sym, out_type, out_oid,
     return pos, k, msgs
 
 
-def parse_day(path, symbols, max_bytes=None):
+def parse_day(path, symbols, max_bytes=None, stream_name=None, workers=16):
     targets = np.zeros((len(symbols), 8), dtype=np.uint8)
     for j, s in enumerate(symbols):
         targets[j] = np.frombuffer(s.ljust(8).encode(), dtype=np.uint8)
@@ -123,7 +123,25 @@ def parse_day(path, symbols, max_bytes=None):
     bufs = {c: np.empty(cap, dtype=d) for c, d in cols.items()}
     pieces = {c: [] for c in cols}
 
-    proc = subprocess.Popen(["gzip", "-dc", str(path)], stdout=subprocess.PIPE, bufsize=0)
+    if stream_name:  # fetch the gzip straight from emi.nasdaq.com in parallel ranges; no raw file on disk
+        import threading
+        from data.download_itch import stream_ranges
+        proc = subprocess.Popen(["gzip", "-dc"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+
+        def feed():
+            try:
+                for piece in stream_ranges(stream_name, workers):
+                    proc.stdin.write(piece)
+            except (BrokenPipeError, ValueError):
+                pass
+            finally:
+                try:
+                    proc.stdin.close()
+                except Exception:  # noqa: BLE001
+                    pass
+        threading.Thread(target=feed, daemon=True).start()
+    else:
+        proc = subprocess.Popen(["gzip", "-dc", str(path)], stdout=subprocess.PIPE, bufsize=0)
     buf = np.empty(CHUNK + 65536, dtype=np.uint8)
     have, total_in, total_msgs, t0 = 0, 0, 0, time.time()
     view = memoryview(buf)
@@ -164,10 +182,15 @@ def main():
     p.add_argument("--file", help="override input path (e.g. a truncated sample)")
     p.add_argument("--max-bytes", type=float, default=None, help="stop after this many decompressed bytes")
     p.add_argument("--out", default=str(config.EVENTS_DIR))
+    p.add_argument("--stream", action="store_true",
+                   help="stream from emi.nasdaq.com instead of reading a downloaded file (no raw file saved)")
+    p.add_argument("--workers", type=int, default=16, help="parallel connections when streaming")
     args = p.parse_args()
 
     path = Path(args.file) if args.file else config.itch_file(args.day)
-    out, _ = parse_day(path, args.symbols, int(args.max_bytes) if args.max_bytes else None)
+    y, m, d = args.day.split("-")
+    out, _ = parse_day(path, args.symbols, int(args.max_bytes) if args.max_bytes else None,
+                       stream_name=f"S{m}{d}{y[2:]}" if args.stream else None, workers=args.workers)
     out_dir = Path(args.out) / args.day
     out_dir.mkdir(parents=True, exist_ok=True)
     df = pl.DataFrame(out)

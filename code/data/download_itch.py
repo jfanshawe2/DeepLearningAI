@@ -46,6 +46,45 @@ def fetch(url, path, start, end, retries=5):
             print(f"  retry {start}: {e}", flush=True)
 
 
+def fetch_bytes(url, start, end, retries=8):
+    """One byte range into memory (for streaming without saving the raw file)."""
+    import time
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={**UA, "Range": f"bytes={start}-{end}"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            if len(data) == end - start + 1:
+                return data
+            raise IOError(f"short read {len(data)} of {end - start + 1}")
+        except Exception as e:  # noqa: BLE001
+            if attempt == retries - 1:
+                raise
+            print(f"  retry {start}: {e}", flush=True)
+            time.sleep(2 * (attempt + 1))
+
+
+def stream_ranges(name, workers=16, chunk=32 * 1024 * 1024):
+    """Yield the file's bytes IN ORDER while fetching up to `workers` ranges in parallel.
+    Memory is bounded by ~2 x workers x chunk; nothing is written to disk."""
+    url = BASE + f"{name}-v50.txt.gz"
+    total = size_of(url)
+    ranges = [(s, min(s + chunk, total) - 1) for s in range(0, total, chunk)]
+    print(f"{name}: streaming {total / 1e9:.2f} GB in {len(ranges)} ranges, {workers} connections", flush=True)
+    with ThreadPoolExecutor(workers) as ex:
+        pending = {}
+        nxt = 0
+        for i in range(min(2 * workers, len(ranges))):
+            pending[i] = ex.submit(fetch_bytes, url, *ranges[i])
+        nxt = len(pending)
+        for i in range(len(ranges)):
+            data = pending.pop(i).result()
+            if nxt < len(ranges):
+                pending[nxt] = ex.submit(fetch_bytes, url, *ranges[nxt])
+                nxt += 1
+            yield data
+
+
 def download(name, out_dir, workers):
     fname = f"{name}-v50.txt.gz"
     url, path = BASE + fname, out_dir / fname

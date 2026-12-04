@@ -61,11 +61,12 @@ def model_latency_ms():
     }
 
 
-def load_models():
-    rows = pl.read_parquet(PRED_DIR / "test_rows.parquet")
-    preds = {p.stem.removesuffix("_test"): np.load(p) for p in PRED_DIR.glob("*_test.npy")}
+def load_models(pred_dir=None):
+    pdir = Path(pred_dir) if pred_dir else PRED_DIR
+    rows = pl.read_parquet(pdir / "test_rows.parquet")
+    preds = {p.stem.removesuffix("_test"): np.load(p) for p in pdir.glob("*_test.npy")}
     dl = config.DATA_DIR / "deeplob_itch" / "p_up_test_seed0.npy"
-    if dl.exists():
+    if dl.exists() and not pred_dir:  # out-of-sample dirs carry their own deeplob_test.npy
         preds["deeplob"] = np.load(dl)
     for k, v in preds.items():
         assert len(v) == rows.height, (k, len(v), rows.height)
@@ -91,9 +92,11 @@ def main():
     ap.add_argument("--cost", type=float, default=0.5, help="ticks lost per wrong pull")
     ap.add_argument("--rival-us", type=float, default=50.0, help="rival reaction time for panel (b), microseconds")
     ap.add_argument("--threshold", type=float, default=0.0, help="act only if |P(up) - 0.5| >= threshold")
+    ap.add_argument("--pred-dir", default=None, help="other prediction set, e.g. $HFT_DATA_DIR/predictions_oos")
+    ap.add_argument("--tag", default="", help="suffix for the output files, e.g. _oos")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    rows, preds = load_models()
+    rows, preds = load_models(args.pred_dir)
     y = rows["y_next"].to_numpy()
     dt = rows["dt_next_ms"].to_numpy().astype(np.float64)
     lat = model_latency_ms()
@@ -144,7 +147,7 @@ def main():
             inference_ms=inf_ms, accuracy=acc,
             no_rival=value(p, y, dt, inf_ms + INFRA_MS, args.cost, np.inf, args.threshold).tolist(),
             rival=value(p, y, dt, inf_ms + INFRA_MS, args.cost, rival, args.threshold).tolist())
-    (OUT / "latency_sim.json").write_text(json.dumps(res, indent=1))
+    (OUT / f"latency_sim{args.tag}.json").write_text(json.dumps(res, indent=1))
 
     # summary at a few infrastructure latencies
     probe = [0.01, 0.1, 1.0]
@@ -190,11 +193,12 @@ def plot(res, series, args):
     axes[0].set_ylabel("Ticks saved per 1,000 decisions", color=MUTED)
     axes[1].legend(frameon=False, fontsize=7.5, loc="center right")  # empty region of panel (b)
     fig.text(0.01, 0.005, f"Each model's measured (or estimated) inference time is added to the x value. Wrong pull "
-             f"costs {args.cost:g} tick. 1 lot, non-reactive replay, no queue position or fees. Test day Dec 12 2025, "
+             f"costs {args.cost:g} tick. 1 lot, non-reactive replay, no queue position or fees. "
+             + ("Out-of-sample days Dec 16-18 2025 + Jun 12 2026, " if args.tag else "Test day Dec 12 2025, ") +
              "QQQ / PYPL / NVDA.", fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(OUT / "latency_sim.png")
-    print("wrote", OUT / "latency_sim.png")
+    fig.savefig(OUT / f"latency_sim{args.tag}.png")
+    print("wrote", OUT / f"latency_sim{args.tag}.png")
 
 
 if __name__ == "__main__":

@@ -38,6 +38,7 @@ from data import features_event as fe  # noqa: E402
 PRED_DIR = config.DATA_DIR / "predictions"
 TEACH_DIR = config.DATA_DIR / "teachers"
 OUT = config.RESULTS_DIR / "distill"
+STUDENT_DIR = config.DATA_DIR / "students"
 LGB_PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=63, min_data_in_leaf=500,
                   feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=1.0, verbose=-1)
 
@@ -156,6 +157,11 @@ def distill(threads, seeds, alphas):
             if seed == seeds[0]:
                 key = "mlp_small_direct" if t is None else f"mlp_small_{name}"
                 np.save(PRED_DIR / f"{key}_test.npy", p.astype(np.float32))
+                with torch.no_grad():  # validation-day predictions (cascade tuning) and weights (compression)
+                    pv = torch.softmax(model(A_va[0], A_va[1]), 1)[:, 1].numpy()
+                np.save(PRED_DIR / f"{key}_val.npy", pv.astype(np.float32))
+                STUDENT_DIR.mkdir(parents=True, exist_ok=True)
+                torch.save(model.state_dict(), STUDENT_DIR / f"{key}.pt")
         accs = np.array([r["acc"] for r in runs])
         res["variants"][name] = dict(teacher=t, alpha=alpha, runs=runs, acc_mean=float(accs.mean()),
                                      acc_min=float(accs.min()), acc_max=float(accs.max()),
