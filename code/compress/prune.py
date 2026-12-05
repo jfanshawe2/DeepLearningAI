@@ -335,9 +335,14 @@ def plot():
     names = {"imp_unstructured": "lottery ticket: weight magnitude", "imp_wanda": "lottery ticket: Wanda score",
              "imp_structured": "lottery ticket: whole neurons", "random_mask": "control: random mask",
              "random_reinit": "control: ticket mask, fresh init", "narrow_scratch": "control: narrow net from scratch"}
+    import os
+    poster = bool(os.environ.get("POSTER"))    # compact single-panel variant -> poster/figures/prune_curves.png
     summary = json.loads((OUT / "summary.json").read_text())
+    if poster:
+        summary = {"raw_conv": summary["raw_conv"]}
     titles = {"mlp": "Small MLP (4.7k params, features only)", "raw_conv": "Tiny conv (8.4k params, features + raw window)"}
-    fig, axes = plt.subplots(1, len(summary), figsize=(6.6 * len(summary), 4.6), dpi=200, squeeze=False)
+    fig, axes = plt.subplots(1, len(summary), figsize=(6.4, 4.3) if poster else (6.6 * len(summary), 4.6), dpi=200,
+                             squeeze=False)
     for ax, (arch, sel) in zip(axes[0], summary.items()):
         for arm in names:
             if arm not in sel:
@@ -366,13 +371,17 @@ def plot():
         for s_ in ("top", "right"):
             ax.spines[s_].set_visible(False)
     h, lab = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=4, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.035))
-    fig.text(0.01, 0.005, "Mean of seeds (band = min-max). Dots: sparsest round within the dense validation loss + "
-             "tolerance, chosen on the validation day (Dec 11). 20% of weights removed per round, rewound to epoch 1.",
-             fontsize=7, color="#8a8984")
-    fig.tight_layout(rect=(0, 0.14, 1, 1))
-    fig.savefig(OUT / "prune_curves.png")
-    log("wrote", OUT / "prune_curves.png")
+    fig.legend(h, lab, loc="lower center", ncol=2 if poster else 4, frameon=False, fontsize=7.5 if poster else 8,
+               bbox_to_anchor=(0.5, 0.0 if poster else 0.035))
+    if not poster:
+        fig.text(0.01, 0.005, "Mean of seeds (band = min-max). Dots: sparsest round within the dense validation loss + "
+                 "tolerance, chosen on the validation day (Dec 11). 20% of weights removed per round, rewound to epoch 1.",
+                 fontsize=7, color="#8a8984")
+    fig.tight_layout(rect=(0, 0.2 if poster else 0.14, 1, 1))
+    out = (config.REPO / "poster" / "figures" / "prune_curves.png") if poster else OUT / "prune_curves.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    log("wrote", out)
 
 
 def main():

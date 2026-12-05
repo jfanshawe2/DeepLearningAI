@@ -34,7 +34,7 @@ TODO: link to deployed demo and setup steps, if any.
 | `code/` | Re-implementation code, configs, and scripts |
 | `data/` | Datasets, or a README on how to obtain them |
 | `results/` | Generated figures, tables, and logs |
-| `poster/` | PDF of the poster presented in class |
+| `poster/` | Poster PDF (`poster_v1.pdf`, 36 × 24 in), its HTML source and poster-sized figures (`figures/`, made with `POSTER=1`) |
 | `report/` | PDF of the final two-page report |
 | `LICENSE` | MIT License |
 | `.gitignore` | Files ignored by Git |

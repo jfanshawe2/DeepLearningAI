@@ -15,7 +15,10 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+import os
 R = Path(__file__).resolve().parents[2] / "results"
+POSTER = bool(os.environ.get("POSTER"))       # wide variant for the poster -> poster/figures/pareto.png
+PF = Path(__file__).resolve().parents[2] / "poster" / "figures"
 BLUE, ORANGE, AQUA, YELLOW, GREY, INK, MUTED = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8a8984", "#0b0b0b", "#52514e"
 
 
@@ -44,7 +47,7 @@ def main():
     for lab, *_ in pts:   # pruned tiny conv: label above-left, clear of the cluster
         if lab.startswith("Tiny conv pruned"):
             OFFSETS[lab] = ((8, 6), "left")
-    fig, ax = plt.subplots(figsize=(9.5, 5.2), dpi=200)
+    fig, ax = plt.subplots(figsize=(12, 3.35) if POSTER else (9.5, 5.2), dpi=200)
     for lab, x, y, c, m, ann in pts:
         ax.scatter(x, y, color=c, marker=m, s=110 if m == "*" else 60, edgecolor="white", linewidth=0.8, zorder=4)
         if ann:
@@ -53,8 +56,9 @@ def main():
     ax.set_xscale("log")
     ax.set_xlabel("Batch-1 inference latency, one CPU core (µs, log scale)", color=MUTED)
     ax.set_ylabel("Test accuracy (Dec 12)", color=MUTED)
-    ax.set_title("The distilled tiny conv in C matches or beats DeepLOB's accuracy at 1/1,000 to 1/3,000 of its "
-                 "latency", loc="left", fontsize=9.5)
+    if not POSTER:
+        ax.set_title("The distilled tiny conv in C matches or beats DeepLOB's accuracy at 1/1,000 to 1/3,000 of its "
+                     "latency", loc="left", fontsize=9.5)
     ax.yaxis.grid(True, color="#e4e3df", lw=0.8)
     ax.xaxis.grid(True, color="#e4e3df", lw=0.5, which="major")
     for s in ("top", "right"):
@@ -63,13 +67,15 @@ def main():
     handles = [Line2D([], [], marker=m, ls="", color=GREY, markersize=7, label=l) for m, l in
                (("o", "reference models"), ("s", "TorchScript"), ("D", "C runtime, float32"),
                 ("^", "C, int8 (first-layer clip)"), ("v", "C, int8 (per-tensor 99.99%)"), ("*", "C, pruned + int8"))]
-    ax.legend(handles=handles, frameon=False, fontsize=7.5, loc="lower right")
+    ax.legend(handles=handles, frameon=False, fontsize=7.5, loc="lower right", ncol=2 if POSTER else 1)
     fig.text(0.01, 0.005, "Apple M1 Max, single thread, p50. Accuracy: mean of 3 seeds for quantised models. "
              "Students are distilled (small MLP from LightGBM, tiny conv from DeepLOB + LightGBM).",
              fontsize=7, color=GREY)
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(R / "pareto.png")
-    print("wrote", R / "pareto.png")
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    out = PF / "pareto.png" if POSTER else R / "pareto.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    print("wrote", out)
 
 
 if __name__ == "__main__":

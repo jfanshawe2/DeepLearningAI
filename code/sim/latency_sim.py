@@ -177,7 +177,9 @@ def plot(res, series, args):
     import matplotlib.pyplot as plt
     INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
     x = np.array(res["infra_ms"])
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), dpi=200, sharey=True)
+    import os
+    poster = bool(os.environ.get("POSTER"))   # wide variant -> poster/figures/
+    fig, axes = plt.subplots(1, 2, figsize=(13, 3.45) if poster else (12, 4.6), dpi=200, sharey=True)
     tiers = [(1e-3, 1e-2, "FPGA / co-located\nhardware"), (1e-2, 0.3, "co-located\nsoftware"),
              (0.3, 5, "nearby data\ncentre"), (5, 100, "remote /\nretail")]
     titles = ["(a) Racing the market's clock (no rival)",
@@ -207,8 +209,10 @@ def plot(res, series, args):
              + ("Out-of-sample days Dec 16-18 2025 + Jun 12 2026, " if args.tag else "Test day Dec 12 2025, ") +
              "QQQ / PYPL / NVDA.", fontsize=7, color=MUTED)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(OUT / f"latency_sim{args.tag}.png")
-    print("wrote", OUT / f"latency_sim{args.tag}.png")
+    out = (config.REPO / "poster" / "figures" / f"latency_sim{args.tag}.png") if poster else OUT / f"latency_sim{args.tag}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    print("wrote", out)
 
 
 if __name__ == "__main__":
