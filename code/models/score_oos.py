@@ -69,14 +69,18 @@ def fit_raw_student(cls, D, tgt, Dva, n_feat, n_sym, seed, epochs=20, bs=4096):
     import torch.nn.functional as F
     from models.distill import soft_ce
     torch.manual_seed(seed)
+    dev = "mps" if torch.backends.mps.is_available() else "cpu"   # ~50x faster than CPU for the tiny conv
+    D = tuple(t.to(dev) for t in D)
+    Dva = tuple(t.to(dev) for t in Dva)
+    tgt = tgt.to(dev)
     X, R, S, y = D
-    model = cls(n_feat, n_sym)
+    model = cls(n_feat, n_sym).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     best, state, bad = np.inf, None, 0
     for _ in range(epochs):
         model.train()
-        perm = torch.randperm(len(y))
+        perm = torch.randperm(len(y), device=y.device)
         for i in range(0, len(perm), bs):
             idx = perm[i:i + bs]
             opt.zero_grad()
@@ -165,8 +169,11 @@ def torch_models(threads):
         soft = torch.zeros(len(D[3])) if teacher is None else torch.from_numpy(teachers[teacher].astype(np.float32))
         tgt = alpha * F.one_hot(D[3], 2).float() + (1 - alpha) * torch.stack([1 - soft, soft], 1)
         net = fit_raw_student(cls, D, tgt, Dva, len(cols), len(sidx), seed=0)
+        dv = next(net.parameters()).device
         with torch.no_grad():
-            out[f"student_{arch}_{var}"] = torch.softmax(net(Xo_t, R_oos, So), 1)[:, 1].numpy()
+            out[f"student_{arch}_{var}"] = torch.cat([
+                torch.softmax(net(Xo_t[i:i + 200_000].to(dv), R_oos[i:i + 200_000].to(dv), So[i:i + 200_000].to(dv)), 1)[:, 1].cpu()
+                for i in range(0, len(Xo_t), 200_000)]).numpy()
         print(f"  {arch} ({var}) done", flush=True)
     print(f"raw students {time.time() - t:.0f}s", flush=True)
     save(out, oos)

@@ -15,8 +15,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-SRC = Path(__file__).resolve().parent / "student_bench.c"
-BIN = Path(tempfile.gettempdir()) / "student_bench_bin"
+import os
+SRC = Path(os.environ.get("STUDENT_BENCH_SRC") or Path(__file__).resolve().parent / "student_bench.c")
+BIN = Path(tempfile.gettempdir()) / ("student_bench_bin" + ("_alt" if os.environ.get("STUDENT_BENCH_SRC") else ""))
 
 
 def build():
@@ -30,9 +31,9 @@ def _layers(model, arch):
 
 
 def export(model, arch, path, quant=False):
-    from compress.quant import QWrap
     mods = _layers(model, arch)
-    base = [m.mod if isinstance(m, QWrap) else m for m in mods]
+    # duck-typed: quant.py runs as __main__, so its QWrap class is not compress.quant.QWrap
+    base = [m.mod if hasattr(m, "mod") else m for m in mods]
     lin = base[-3:]
     emb = model.emb.weight.detach().float().numpy()
     if arch == "raw_conv":
@@ -41,6 +42,8 @@ def export(model, arch, path, quant=False):
     else:
         c1 = c2 = K = C = 0
     n_feat = lin[0].in_features - emb.shape[1] - (c2 * (K - 4) if arch == "raw_conv" else 0)
+    # quant: False float32; True / 1 int8 with per-tensor input scales; 2 int8 with per-input-channel scales
+    # on the first layers (QWrap(pc=True)), folded into the weights
     hdr = [1 if arch == "raw_conv" else 0, int(quant), n_feat, emb.shape[1], emb.shape[0], K, C, c1, c2,
            lin[0].out_features, lin[1].out_features, lin[2].out_features]
     with open(path, "wb") as f:
@@ -49,7 +52,15 @@ def export(model, arch, path, quant=False):
         for m, b in zip(mods, base):
             w = b.weight.detach().float()
             bias = b.bias.detach().float().numpy().astype("<f4")
-            if quant:
+            if quant and getattr(m, "pc", False):
+                s_vec = m.s_in.detach().float()
+                w = w * (s_vec.view(1, -1, 1) if w.dim() == 3 else s_vec.view(1, -1))
+                sw = (w.abs().flatten(1).amax(1) / 127).clamp(min=1e-12)
+                qw = torch.clamp(torch.round(w / sw.view(-1, *[1] * (w.dim() - 1))), -127, 127).to(torch.int8)
+                f.write(s_vec.numpy().astype("<f4").tobytes())
+                f.write(qw.numpy().tobytes())
+                f.write(sw.numpy().astype("<f4").tobytes())
+            elif quant:
                 s_in = float(m.s_in)
                 sw = (w.abs().flatten(1).amax(1) / 127).clamp(min=1e-12)
                 qw = torch.clamp(torch.round(w / sw.view(-1, *[1] * (w.dim() - 1))), -127, 127).to(torch.int8)

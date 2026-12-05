@@ -47,8 +47,15 @@ INFRA_MS = np.logspace(-3, 2, 61)  # own infrastructure latency swept: 1 us .. 1
 BLUE, ORANGE, AQUA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#8a8984"
 
 
-def model_latency_ms():
+def model_latency_ms(mode="torchscript"):
+    """mode 'c': the students' batch-1 latency in the plain-C runtime (results/runtime/c_latency.json), which
+    is how they would be deployed; LightGBM and DeepLOB keep their measured Python / PyTorch latencies."""
     lat = json.loads((config.RESULTS_DIR / "latency" / "latency.json").read_text())
+    if mode == "c":
+        cl = json.loads((config.RESULTS_DIR / "runtime" / "c_latency.json").read_text())
+        base = model_latency_ms("torchscript")
+        base.update(mlp_small=cl["mlp"]["p50_ns"] / 1e6, student_raw_conv=cl["raw_conv"]["p50_ns"] / 1e6)
+        return base
     return {
         "mlp_small": lat["mlp_small"]["cpu1_torchscript"]["p50"] / 1e3,
         "mlp_large": lat["mlp_large"]["cpu1_torchscript"]["p50"] / 1e3,
@@ -94,21 +101,24 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.0, help="act only if |P(up) - 0.5| >= threshold")
     ap.add_argument("--pred-dir", default=None, help="other prediction set, e.g. $HFT_DATA_DIR/predictions_oos")
     ap.add_argument("--tag", default="", help="suffix for the output files, e.g. _oos")
+    ap.add_argument("--latency", choices=["torchscript", "c"], default="torchscript",
+                    help="students' inference latency: TorchScript or the plain-C runtime")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     rows, preds = load_models(args.pred_dir)
     y = rows["y_next"].to_numpy()
     dt = rows["dt_next_ms"].to_numpy().astype(np.float64)
-    lat = model_latency_ms()
+    lat = model_latency_ms(args.latency)
+    RT = "C runtime" if args.latency == "c" else "CPU"
     rival = args.rival_us / 1e3
 
     # (name, prediction key, inference latency ms, colour, style, label)
     series = [("oracle", None, 0.0, GREY, "--", "Perfect predictor, zero inference time")]
     if "mlp_small" in preds:
-        series.append(("mlp_small", "mlp_small", lat["mlp_small"], BLUE, "--", "Small MLP 4.6k, direct (CPU, measured)"))
+        series.append(("mlp_small", "mlp_small", lat["mlp_small"], BLUE, "--", f"Small MLP 4.6k, direct ({RT}, measured)"))
     if "mlp_small_kd_lgbm_a0.5" in preds:  # same 4.6k network, trained on LightGBM's soft labels (distill.py)
         series.append(("mlp_small_kd", "mlp_small_kd_lgbm_a0.5", lat["mlp_small"], BLUE, "-",
-                       "Small MLP 4.6k, distilled (CPU, measured)"))
+                       f"Small MLP 4.6k, distilled ({RT}, measured)"))
     if "lgbm" in preds:
         series.append(("lgbm", "lgbm", lat["lgbm"], ORANGE, "-", "LightGBM (CPU, measured)"))
     if "deeplob" in preds:
@@ -120,7 +130,7 @@ def main():
     raw_metrics = config.RESULTS_DIR / "distill_raw" / "metrics.json"
     if raw_metrics.exists():
         rm = json.loads(raw_metrics.read_text())
-        for arch, col, label in (("raw_conv", YELLOW, "Tiny conv 8.4k + raw window, distilled (CPU, measured)"),
+        for arch, col, label in (("raw_conv", YELLOW, f"Tiny conv 8.4k + raw window, distilled ({RT}, measured)"),
                                  ("raw_mlp", None, None)):
             cands = {k: np.mean([r["val_loss"] for r in v["runs"]]) for k, v in rm.items() if v["arch"] == arch}
             best = min(cands, key=cands.get)

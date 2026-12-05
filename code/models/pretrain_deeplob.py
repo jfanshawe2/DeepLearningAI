@@ -156,7 +156,7 @@ def distill(threads):
         D, n_feat, n_sym = load(arch)
         Y = D["train"][3]
         for t in (["deeplob_ft", "ens_ft"] if arch == "raw_conv" else ["ens_ft"]):
-            p = torch.from_numpy(teachers[t].astype(np.float32))
+            p = torch.from_numpy(teachers[t].astype(np.float32)).to(Y.device)
             tgt = 0.5 * F.one_hot(Y, 2).float() + 0.5 * torch.stack([1 - p, p], 1)
             runs = []
             for seed in (0, 1, 2):

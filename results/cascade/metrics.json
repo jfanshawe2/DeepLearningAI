@@ -1,0 +1,1767 @@
+{
+ "model_latency_ms": {
+  "fast": 0.00048760000000000003,
+  "raw_conv": 0.0015325999999999998,
+  "lgbm": 0.027416,
+  "deeplob": 1.7640835
+ },
+ "latency_source": "C runtime",
+ "cost": 0.5,
+ "infra_ms": [
+  0.001,
+  0.005,
+  0.01,
+  0.02,
+  0.05,
+  0.1,
+  0.2,
+  0.5,
+  1.0
+ ],
+ "results": {
+  "no_rival": {
+   "raw_conv": [
+    {
+     "infra_ms": 0.001,
+     "tau": 0.14,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 497.0093782609445,
+      "slow": 502.155952537222,
+      "oracle": 556.0090215873697,
+      "threshold": 503.735128104154,
+      "threshold_defer_share": 0.48258995400369403,
+      "learned": 506.7018832099561,
+      "learned_defer_share": 0.4306548341202693
+     },
+     "test": {
+      "fast": 489.72042629823164,
+      "slow": 492.00188941044485,
+      "oracle": 546.5834145189384,
+      "threshold": 493.7011779293242,
+      "threshold_defer_share": 0.4975797833082396,
+      "learned": 493.79033448469283,
+      "learned_defer_share": 0.43916865940424527
+     },
+     "oos": {
+      "fast": 481.09408112428895,
+      "slow": 480.7147017635176,
+      "oracle": 553.3651522474626,
+      "threshold": 482.8036893829547,
+      "threshold_defer_share": 0.5100860071135567,
+      "learned": 483.4222527915133,
+      "learned_defer_share": 0.43538002999095315
+     }
+    },
+    {
+     "infra_ms": 0.005,
+     "tau": 0.14,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": 489.81822906929415,
+      "slow": 495.7351652300279,
+      "oracle": 548.3690470981489,
+      "threshold": 496.6699416991187,
+      "threshold_defer_share": 0.48258995400369403,
+      "learned": 499.50741920813164,
+      "learned_defer_share": 0.4649896379033958
+     },
+     "test": {
+      "fast": 482.3245652879875,
+      "slow": 485.41138960233815,
+      "oracle": 538.7281905942787,
+      "threshold": 486.4411182948071,
+      "threshold_defer_share": 0.4975797833082396,
+      "learned": 486.4363947686948,
+      "learned_defer_share": 0.4696082425530659
+     },
+     "oos": {
+      "fast": 473.28450508730833,
+      "slow": 473.74567795664944,
+      "oracle": 544.9607143299748,
+      "threshold": 475.1273376212961,
+      "threshold_defer_share": 0.5100860071135567,
+      "learned": 475.5301086862228,
+      "learned_defer_share": 0.46717973503860405
+     }
+    },
+    {
+     "infra_ms": 0.01,
+     "tau": 0.14,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 483.56185634673443,
+      "slow": 489.16985219924396,
+      "oracle": 541.5657306968659,
+      "threshold": 490.00916213532116,
+      "threshold_defer_share": 0.48258995400369403,
+      "learned": 493.61700152879047,
+      "learned_defer_share": 0.380870363077788
+     },
+     "test": {
+      "fast": 476.09246302364716,
+      "slow": 478.99034629350814,
+      "oracle": 532.1158444779027,
+      "threshold": 480.018894104449,
+      "threshold_defer_share": 0.4975797833082396,
+      "learned": 480.019484545213,
+      "learned_defer_share": 0.3896200513683465
+     },
+     "oos": {
+      "fast": 466.55776356718843,
+      "slow": 466.8527159162732,
+      "oracle": 537.7456903496053,
+      "threshold": 468.2425859141664,
+      "threshold_defer_share": 0.5100860071135567,
+      "learned": 469.11938754012215,
+      "learned_defer_share": 0.3856189042148443
+     }
+    },
+    {
+     "infra_ms": 0.02,
+     "tau": 0.08,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 467.59706758632757,
+      "slow": 465.65856659652525,
+      "oracle": 524.7138987338751,
+      "threshold": 472.4002275285704,
+      "threshold_defer_share": 0.2920135615513842,
+      "learned": 478.32180442354786,
+      "learned_defer_share": 0.33686824690297285
+     },
+     "test": {
+      "fast": 462.1072830868243,
+      "slow": 460.11926903433414,
+      "oracle": 517.1818262332831,
+      "threshold": 464.7583621173206,
+      "threshold_defer_share": 0.30374634664777256,
+      "learned": 465.2708647004989,
+      "learned_defer_share": 0.3502270244737697
+     },
+     "oos": {
+      "fast": 450.72638212440046,
+      "slow": 445.6469742598307,
+      "oracle": 520.8328685974892,
+      "threshold": 452.16381009034467,
+      "threshold_defer_share": 0.30985766690213284,
+      "learned": 452.6829200282559,
+      "learned_defer_share": 0.3463183626426739
+     }
+    },
+    {
+     "infra_ms": 0.05,
+     "tau": 0.15,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 411.76704574835816,
+      "slow": 416.98256807625654,
+      "oracle": 465.5829889245562,
+      "threshold": 417.4022230442951,
+      "threshold_defer_share": 0.5108095959776767,
+      "learned": 421.3123731256406,
+      "learned_defer_share": 0.4254704710080073
+     },
+     "test": {
+      "fast": 413.385292120568,
+      "slow": 415.6797449295899,
+      "oracle": 465.6764975053878,
+      "threshold": 416.1326129956012,
+      "threshold_defer_share": 0.5257520739231837,
+      "learned": 416.342219466832,
+      "learned_defer_share": 0.43065096094234345
+     },
+     "oos": {
+      "fast": 396.27901500786953,
+      "slow": 396.5372532252668,
+      "oracle": 462.5089848929868,
+      "threshold": 397.21964035642145,
+      "threshold_defer_share": 0.5394814787274913,
+      "learned": 397.69274144576224,
+      "learned_defer_share": 0.43905051368801973
+     }
+    },
+    {
+     "infra_ms": 0.1,
+     "tau": 0.15,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 386.5625551087191,
+      "slow": 391.50294819216884,
+      "oracle": 438.53745271423287,
+      "threshold": 391.6985219924396,
+      "threshold_defer_share": 0.5108095959776767,
+      "learned": 394.15678521753773,
+      "learned_defer_share": 0.45601048010384637
+     },
+     "test": {
+      "fast": 389.0213444336197,
+      "slow": 391.24199214713786,
+      "oracle": 439.8329052637794,
+      "threshold": 391.4663596374694,
+      "threshold_defer_share": 0.5257520739231837,
+      "learned": 391.5844477902755,
+      "learned_defer_share": 0.46266820181265317
+     },
+     "oos": {
+      "fast": 371.01365084086206,
+      "slow": 371.43423677981434,
+      "oracle": 435.23301855225486,
+      "threshold": 371.865511643182,
+      "threshold_defer_share": 0.5394814787274913,
+      "learned": 372.37393265667794,
+      "learned_defer_share": 0.4733508074010732
+     }
+    },
+    {
+     "infra_ms": 0.2,
+     "tau": 0.15,
+     "learned_threshold": 0.35,
+     "val": {
+      "fast": 351.68345949500855,
+      "slow": 356.03912006375043,
+      "oracle": 401.46793053748985,
+      "threshold": 356.25590864913534,
+      "threshold_defer_share": 0.5108095959776767,
+      "learned": 356.48728239928613,
+      "learned_defer_share": 0.6144199546268784
+     },
+     "test": {
+      "fast": 357.1027071709031,
+      "slow": 358.82443243881556,
+      "oracle": 406.1051575000738,
+      "threshold": 359.0186874501816,
+      "threshold_defer_share": 0.5257520739231837,
+      "learned": 358.98030880051954,
+      "learned_defer_share": 0.6270386443480058
+     },
+     "oos": {
+      "fast": 341.4344536565416,
+      "slow": 341.65535809445913,
+      "oracle": 403.2788662923994,
+      "threshold": 342.0054590970492,
+      "threshold_defer_share": 0.5394814787274913,
+      "learned": 341.9166945508173,
+      "learned_defer_share": 0.6426677076749575
+     }
+    },
+    {
+     "infra_ms": 0.5,
+     "tau": 0.23,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": 273.8822128611983,
+      "slow": 277.0147084757044,
+      "oracle": 318.8416462142879,
+      "threshold": 277.0690713625594,
+      "threshold_defer_share": 0.7034279114972202,
+      "learned": 279.2747460523926,
+      "learned_defer_share": 0.47694284339113036
+     },
+     "test": {
+      "fast": 288.92037906297054,
+      "slow": 289.84264753638587,
+      "oracle": 334.00230271897976,
+      "threshold": 289.90464381660905,
+      "threshold_defer_share": 0.7158149558645529,
+      "learned": 289.9684114191244,
+      "learned_defer_share": 0.48664245859534144
+     },
+     "oos": {
+      "fast": 277.832410058123,
+      "slow": 277.6748646069574,
+      "oracle": 334.6026818356446,
+      "threshold": 277.73667447422883,
+      "threshold_defer_share": 0.7376225353509065,
+      "learned": 278.09188757110456,
+      "learned_defer_share": 0.4995476571116977
+     }
+    },
+    {
+     "infra_ms": 1.0,
+     "tau": 0.15,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 236.63037612488083,
+      "slow": 239.11250598323235,
+      "oracle": 278.0416366676346,
+      "threshold": 239.13239484427683,
+      "threshold_defer_share": 0.5108095959776767,
+      "learned": 242.01296488555286,
+      "learned_defer_share": 0.41300943660160355
+     },
+     "test": {
+      "fast": 247.51985357069051,
+      "slow": 247.9668172290615,
+      "oracle": 289.44528090219353,
+      "threshold": 247.97803560357806,
+      "threshold_defer_share": 0.5257520739231837,
+      "learned": 248.09671419714817,
+      "learned_defer_share": 0.42137867918401084
+     },
+     "oos": {
+      "fast": 242.28615954691355,
+      "slow": 241.8829237461427,
+      "oracle": 295.1097396239977,
+      "threshold": 242.02017573211387,
+      "threshold_defer_share": 0.5394814787274913,
+      "learned": 242.54780582716785,
+      "learned_defer_share": 0.42864476831369047
+     }
+    }
+   ],
+   "lgbm": [
+    {
+     "infra_ms": 0.001,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 497.0093782609445,
+      "slow": 435.46130887268606,
+      "oracle": 551.5134760292817,
+      "threshold": 497.5742219146078,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 502.1068933466456,
+      "learned_defer_share": 0.11266774596885935
+     },
+     "test": {
+      "fast": 489.72042629823164,
+      "slow": 434.44454285123845,
+      "oracle": 547.0793847607239,
+      "threshold": 489.8414666548578,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 489.97372538600064,
+      "learned_defer_share": 0.11787795589407493
+     },
+     "oos": {
+      "fast": 481.09408112428895,
+      "slow": 422.74959413069615,
+      "oracle": 543.498655364291,
+      "threshold": 481.67933846401706,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 481.7329379980419,
+      "learned_defer_share": 0.12058934701515658
+     }
+    },
+    {
+     "infra_ms": 0.005,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 489.81822906929415,
+      "slow": 429.4535469131825,
+      "oracle": 543.8469830586682,
+      "threshold": 490.3897023433056,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 493.9571010526511,
+      "learned_defer_share": 0.11532887557661123
+     },
+     "test": {
+      "fast": 482.3245652879875,
+      "slow": 428.87904820948836,
+      "oracle": 539.1468130959761,
+      "threshold": 482.4550526968382,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 482.76444365719004,
+      "learned_defer_share": 0.12295574646473592
+     },
+     "oos": {
+      "fast": 473.28450508730833,
+      "slow": 415.8628285682418,
+      "oracle": 535.1174542390106,
+      "threshold": 473.84993369768625,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 473.756831616909,
+      "learned_defer_share": 0.1328026049993184
+     }
+    },
+    {
+     "infra_ms": 0.01,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 483.56185634673443,
+      "slow": 424.061676684023,
+      "oracle": 536.9548297447199,
+      "threshold": 484.1233851902237,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 489.57956273676035,
+      "learned_defer_share": 0.11156988083920386
+     },
+     "test": {
+      "fast": 476.09246302364716,
+      "slow": 423.94355386295865,
+      "oracle": 532.2475127682816,
+      "threshold": 476.2359401293065,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 476.52820830750153,
+      "learned_defer_share": 0.11979806925870162
+     },
+     "oos": {
+      "fast": 466.55776356718843,
+      "slow": 410.0277602210903,
+      "oracle": 527.6858633552689,
+      "threshold": 467.12954356743626,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 466.7713871435476,
+      "learned_defer_share": 0.13198745832868597
+     }
+    },
+    {
+     "infra_ms": 0.02,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 467.59706758632757,
+      "slow": 416.1081211523341,
+      "oracle": 519.8689721834389,
+      "threshold": 468.15130384743384,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 472.58519393628404,
+      "learned_defer_share": 0.11836524169606903
+     },
+     "test": {
+      "fast": 462.1072830868243,
+      "slow": 416.5099046438166,
+      "oracle": 517.2520886842028,
+      "threshold": 462.27260650075283,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 462.1928969976087,
+      "learned_defer_share": 0.12817642370029228
+     },
+     "oos": {
+      "fast": 450.72638212440046,
+      "slow": 401.0898055545228,
+      "oracle": 510.65871658549275,
+      "threshold": 451.32077926906345,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 450.6859501059598,
+      "learned_defer_share": 0.142821690151318
+     }
+    },
+    {
+     "infra_ms": 0.05,
+     "tau": 0.04,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 411.76704574835816,
+      "slow": 398.0616316026047,
+      "oracle": 460.2746519117836,
+      "threshold": 412.953747790679,
+      "threshold_defer_share": 0.14856714015415193,
+      "learned": 417.95248153319255,
+      "learned_defer_share": 0.20662537739113832
+     },
+     "test": {
+      "fast": 413.385292120568,
+      "slow": 399.17633513417763,
+      "oracle": 465.4515395742922,
+      "threshold": 414.2178135978508,
+      "threshold_defer_share": 0.15602869542113187,
+      "learned": 413.78265875476046,
+      "learned_defer_share": 0.2197159979925014
+     },
+     "oos": {
+      "fast": 396.27901500786953,
+      "slow": 382.62089328425725,
+      "oracle": 451.98442205450425,
+      "threshold": 397.89815468887485,
+      "threshold_defer_share": 0.15851798837540743,
+      "learned": 397.18013780966896,
+      "learned_defer_share": 0.2347390043499275
+     }
+    },
+    {
+     "infra_ms": 0.1,
+     "tau": 0.04,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 386.5625551087191,
+      "slow": 378.1595113174249,
+      "oracle": 433.32856000668266,
+      "threshold": 387.8308014813224,
+      "threshold_defer_share": 0.14856714015415193,
+      "learned": 392.20369906296946,
+      "learned_defer_share": 0.16553499047323555
+     },
+     "test": {
+      "fast": 389.0213444336197,
+      "slow": 380.37492988515925,
+      "oracle": 439.6345171670652,
+      "threshold": 389.9495173146754,
+      "threshold_defer_share": 0.15602869542113187,
+      "learned": 389.4399669353172,
+      "learned_defer_share": 0.17695627786142357
+     },
+     "oos": {
+      "fast": 371.01365084086206,
+      "slow": 364.0083776381505,
+      "oracle": 424.7208486696162,
+      "threshold": 372.78894176550045,
+      "threshold_defer_share": 0.15851798837540743,
+      "learned": 372.0780508359049,
+      "learned_defer_share": 0.20363609324459978
+     }
+    },
+    {
+     "infra_ms": 0.2,
+     "tau": 0.04,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 351.68345949500855,
+      "slow": 344.30469204750517,
+      "oracle": 396.7874185716881,
+      "threshold": 352.93712070284585,
+      "threshold_defer_share": 0.14856714015415193,
+      "learned": 357.78867687363015,
+      "learned_defer_share": 0.17644469371816954
+     },
+     "test": {
+      "fast": 357.1027071709031,
+      "slow": 350.05697753372897,
+      "oracle": 406.08862515868094,
+      "threshold": 357.94467570041036,
+      "threshold_defer_share": 0.15602869542113187,
+      "learned": 357.4363062025802,
+      "learned_defer_share": 0.1898621320815989
+     },
+     "oos": {
+      "fast": 341.4344536565416,
+      "slow": 336.0995959896395,
+      "oracle": 393.09851780248107,
+      "threshold": 343.13879490897375,
+      "threshold_defer_share": 0.15851798837540743,
+      "learned": 342.53417357573954,
+      "learned_defer_share": 0.213666641880755
+     }
+    },
+    {
+     "infra_ms": 0.5,
+     "tau": 0.04,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 273.8822128611983,
+      "slow": 271.0049576300963,
+      "oracle": 314.94740722177806,
+      "threshold": 274.74340054442445,
+      "threshold_defer_share": 0.14856714015415193,
+      "learned": 279.4113162315647,
+      "learned_defer_share": 0.2594714071104004
+     },
+     "test": {
+      "fast": 288.92037906297054,
+      "slow": 285.39603814247334,
+      "oracle": 334.41147816845273,
+      "threshold": 289.6424881173796,
+      "threshold_defer_share": 0.15602869542113187,
+      "learned": 288.9900510731261,
+      "learned_defer_share": 0.27413338056859443
+     },
+     "oos": {
+      "fast": 277.832410058123,
+      "slow": 275.79779653245095,
+      "oracle": 325.2831790410331,
+      "threshold": 279.3276201806893,
+      "threshold_defer_share": 0.15851798837540743,
+      "learned": 278.9158642227758,
+      "learned_defer_share": 0.2830950787572344
+     }
+    },
+    {
+     "infra_ms": 1.0,
+     "tau": 0.04,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 236.63037612488083,
+      "slow": 236.43281343850563,
+      "oracle": 274.9098040151633,
+      "threshold": 237.5910081133294,
+      "threshold_defer_share": 0.14856714015415193,
+      "learned": 241.8909798711467,
+      "learned_defer_share": 0.273630950250003
+     },
+     "test": {
+      "fast": 247.51985357069051,
+      "slow": 246.458831517728,
+      "oracle": 290.20694948779266,
+      "threshold": 248.1805567856405,
+      "threshold_defer_share": 0.15602869542113187,
+      "learned": 247.59011602161013,
+      "learned_defer_share": 0.2835450063472382
+     },
+     "oos": {
+      "fast": 242.28615954691355,
+      "slow": 242.2307010695121,
+      "oracle": 286.41964407430817,
+      "threshold": 243.5694501245492,
+      "threshold_defer_share": 0.15851798837540743,
+      "learned": 243.45853316974632,
+      "learned_defer_share": 0.2967555241600674
+     }
+    }
+   ],
+   "deeplob": [
+    {
+     "infra_ms": 0.001,
+     "tau": 0.0,
+     "learned_threshold": 0.85,
+     "val": {
+      "fast": 497.0093782609445,
+      "slow": 219.6665035780061,
+      "oracle": 630.356898981823,
+      "threshold": 497.0093782609445,
+      "threshold_defer_share": 0.0,
+      "learned": 497.0133560331534,
+      "learned_defer_share": 6.231843127271473e-05
+     },
+     "test": {
+      "fast": 489.72042629823164,
+      "slow": 227.75898208012282,
+      "oracle": 627.4212499630975,
+      "threshold": 489.72042629823164,
+      "threshold_defer_share": 0.0,
+      "learned": 489.69739910843447,
+      "learned_defer_share": 3.6607327369881614e-05
+     },
+     "oos": {
+      "fast": 481.09408112428895,
+      "slow": 223.62964890756092,
+      "oracle": 626.2145096727021,
+      "threshold": 481.09408112428895,
+      "threshold_defer_share": 0.0,
+      "learned": 481.0891239419514,
+      "learned_defer_share": 2.416626389560174e-05
+     }
+    },
+    {
+     "infra_ms": 0.005,
+     "tau": 0.0,
+     "learned_threshold": 0.725,
+     "val": {
+      "fast": 489.81822906929415,
+      "slow": 219.63070362812604,
+      "oracle": 622.2429066377085,
+      "threshold": 489.81822906929415,
+      "threshold_defer_share": 0.0,
+      "learned": 490.22064702442754,
+      "learned_defer_share": 0.001230457536618708
+     },
+     "test": {
+      "fast": 482.3245652879875,
+      "slow": 227.6810438992708,
+      "oracle": 619.1970005609188,
+      "threshold": 482.3245652879875,
+      "threshold_defer_share": 0.0,
+      "learned": 482.1964396421929,
+      "learned_defer_share": 0.0008431494110353379
+     },
+     "oos": {
+      "fast": 473.28450508730833,
+      "slow": 223.56458588938048,
+      "oracle": 617.360672193925,
+      "threshold": 473.28450508730833,
+      "threshold_defer_share": 0.0,
+      "learned": 473.2529030499064,
+      "learned_defer_share": 0.0007847839288148617
+     }
+    },
+    {
+     "infra_ms": 0.01,
+     "tau": 0.0,
+     "learned_threshold": 0.75,
+     "val": {
+      "fast": 483.56185634673443,
+      "slow": 219.5630815005748,
+      "oracle": 614.8860169373542,
+      "threshold": 483.56185634673443,
+      "threshold_defer_share": 0.0,
+      "learned": 483.76339680531856,
+      "learned_defer_share": 0.0004919178298335567
+     },
+     "test": {
+      "fast": 476.09246302364716,
+      "slow": 227.6048770407109,
+      "oracle": 611.985947509816,
+      "threshold": 476.09246302364716,
+      "threshold_defer_share": 0.0,
+      "learned": 476.0741593599622,
+      "learned_defer_share": 0.00019956897824225785
+     },
+     "oos": {
+      "fast": 466.55776356718843,
+      "slow": 223.47860975821342,
+      "oracle": 609.4620217868164,
+      "threshold": 466.55776356718843,
+      "threshold_defer_share": 0.0,
+      "learned": 466.54707464277305,
+      "learned_defer_share": 0.00018930240051554697
+     }
+    },
+    {
+     "infra_ms": 0.02,
+     "tau": 0.0,
+     "learned_threshold": 0.875,
+     "val": {
+      "fast": 467.59706758632757,
+      "slow": 219.40065580204484,
+      "oracle": 597.0801826062628,
+      "threshold": 467.59706758632757,
+      "threshold_defer_share": 0.0,
+      "learned": 467.6262379158595,
+      "learned_defer_share": 5.8340659063818054e-05
+     },
+     "test": {
+      "fast": 462.1072830868243,
+      "slow": 227.4141646739291,
+      "oracle": 596.4668024680424,
+      "threshold": 462.1072830868243,
+      "threshold_defer_share": 0.0,
+      "learned": 462.10019779765594,
+      "learned_defer_share": 1.4170578336728368e-05
+     },
+     "oos": {
+      "fast": 450.72638212440046,
+      "slow": 223.32478219380104,
+      "oracle": 591.8321126271827,
+      "threshold": 450.72638212440046,
+      "threshold_defer_share": 0.0,
+      "learned": 450.72157985401094,
+      "learned_defer_share": 1.4561723116580535e-05
+     }
+    },
+    {
+     "infra_ms": 0.05,
+     "tau": 0.0,
+     "learned_threshold": 0.9249999999999999,
+     "val": {
+      "fast": 411.76704574835816,
+      "slow": 218.99028230249368,
+      "oracle": 536.0154125413854,
+      "threshold": 411.76704574835816,
+      "threshold_defer_share": 0.0,
+      "learned": 411.76704574835816,
+      "learned_defer_share": 0.0
+     },
+     "test": {
+      "fast": 413.385292120568,
+      "slow": 226.93708853659257,
+      "oracle": 543.4269181944321,
+      "threshold": 413.385292120568,
+      "threshold_defer_share": 0.0,
+      "learned": 413.385292120568,
+      "learned_defer_share": 0.0
+     },
+     "oos": {
+      "fast": 396.27901500786953,
+      "slow": 222.8557088151095,
+      "oracle": 531.7005614008997,
+      "threshold": 396.27901500786953,
+      "threshold_defer_share": 0.0,
+      "learned": 396.27855027202537,
+      "learned_defer_share": 3.098238960974582e-07
+     }
+    },
+    {
+     "infra_ms": 0.1,
+     "tau": 0.0,
+     "learned_threshold": 0.75,
+     "val": {
+      "fast": 386.5625551087191,
+      "slow": 218.22190930414178,
+      "oracle": 507.2965601551862,
+      "threshold": 386.5625551087191,
+      "threshold_defer_share": 0.0,
+      "learned": 386.74022893404987,
+      "learned_defer_share": 0.0006788731236517009
+     },
+     "test": {
+      "fast": 389.0213444336197,
+      "slow": 226.13704130133144,
+      "oracle": 516.0800637676025,
+      "threshold": 389.0213444336197,
+      "threshold_defer_share": 0.0,
+      "learned": 388.9569863903404,
+      "learned_defer_share": 0.00042275558704572965
+     },
+     "oos": {
+      "fast": 371.01365084086206,
+      "slow": 222.110272521099,
+      "oracle": 502.7668823040984,
+      "threshold": 371.01365084086206,
+      "threshold_defer_share": 0.0,
+      "learned": 370.9842175707328,
+      "learned_defer_share": 0.0003014586509028268
+     }
+    },
+    {
+     "infra_ms": 0.2,
+     "tau": 0.0,
+     "learned_threshold": 0.95,
+     "val": {
+      "fast": 351.68345949500855,
+      "slow": 216.98614807124454,
+      "oracle": 467.9106486287956,
+      "threshold": 351.68345949500855,
+      "threshold_defer_share": 0.0,
+      "learned": 351.6841224570434,
+      "learned_defer_share": 1.3259240696322284e-05
+     },
+     "test": {
+      "fast": 357.1027071709031,
+      "slow": 224.67865261417649,
+      "oracle": 480.1901219260178,
+      "threshold": 357.1027071709031,
+      "threshold_defer_share": 0.0,
+      "learned": 357.09503144097073,
+      "learned_defer_share": 2.2436749033153248e-05
+     },
+     "oos": {
+      "fast": 341.4344536565416,
+      "slow": 220.60359891437705,
+      "oracle": 468.6225849227299,
+      "threshold": 341.4344536565416,
+      "threshold_defer_share": 0.0,
+      "learned": 341.4325947131651,
+      "learned_defer_share": 1.7350138181457658e-05
+     }
+    },
+    {
+     "infra_ms": 0.5,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 273.8822128611983,
+      "slow": 213.35643093062635,
+      "oracle": 380.1875121819274,
+      "threshold": 274.06585334484237,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 278.483832344857,
+      "learned_defer_share": 0.08311952807710514
+     },
+     "test": {
+      "fast": 288.92037906297054,
+      "slow": 220.7628494671272,
+      "oracle": 403.13524045700115,
+      "threshold": 289.03787677501253,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 288.9628907979807,
+      "learned_defer_share": 0.08594337673072949
+     },
+     "oos": {
+      "fast": 277.832410058123,
+      "slow": 216.5783668562789,
+      "oracle": 395.1128378629587,
+      "threshold": 278.00203864123637,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 278.0593560620144,
+      "learned_defer_share": 0.08118563408558575
+     }
+    },
+    {
+     "infra_ms": 1.0,
+     "tau": 0.03,
+     "learned_threshold": 0.75,
+     "val": {
+      "fast": 236.63037612488083,
+      "slow": 208.11041234912642,
+      "oracle": 335.5330413648532,
+      "threshold": 237.38217507236232,
+      "threshold_defer_share": 0.11170777694244562,
+      "learned": 236.7324722782425,
+      "learned_defer_share": 0.00012596278661506171
+     },
+     "test": {
+      "fast": 247.51985357069051,
+      "slow": 215.16842322793966,
+      "oracle": 354.6405691848965,
+      "threshold": 247.47379919109616,
+      "threshold_defer_share": 0.11732530333894252,
+      "learned": 247.52221533374663,
+      "learned_defer_share": 3.306468278569952e-05
+     },
+     "oos": {
+      "fast": 242.28615954691355,
+      "slow": 210.87807190392982,
+      "oracle": 351.7661511197036,
+      "threshold": 242.5911811726215,
+      "threshold_defer_share": 0.11935283984583163,
+      "learned": 242.28956760977061,
+      "learned_defer_share": 3.346098077852549e-05
+     }
+    }
+   ]
+  },
+  "rival_50us": {
+   "raw_conv": [
+    {
+     "infra_ms": 0.001,
+     "tau": 0.14,
+     "learned_threshold": 0.475,
+     "val": {
+      "fast": 497.0093782609445,
+      "slow": 502.155952537222,
+      "oracle": 556.0090215873697,
+      "threshold": 503.735128104154,
+      "threshold_defer_share": 0.48258995400369403,
+      "learned": 506.7018832099561,
+      "learned_defer_share": 0.4306548341202693
+     },
+     "test": {
+      "fast": 489.72042629823164,
+      "slow": 492.00188941044485,
+      "oracle": 546.5834145189384,
+      "threshold": 493.7011779293242,
+      "threshold_defer_share": 0.4975797833082396,
+      "learned": 493.79033448469283,
+      "learned_defer_share": 0.43916865940424527
+     },
+     "oos": {
+      "fast": 481.09408112428895,
+      "slow": 480.7147017635176,
+      "oracle": 553.3651522474626,
+      "threshold": 482.8036893829547,
+      "threshold_defer_share": 0.5100860071135567,
+      "learned": 483.4222527915133,
+      "learned_defer_share": 0.43538002999095315
+     }
+    },
+    {
+     "infra_ms": 0.005,
+     "tau": 0.14,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": 489.81822906929415,
+      "slow": 495.7351652300279,
+      "oracle": 548.3690470981489,
+      "threshold": 496.6699416991187,
+      "threshold_defer_share": 0.48258995400369403,
+      "learned": 499.50741920813164,
+      "learned_defer_share": 0.4649896379033958
+     },
+     "test": {
+      "fast": 482.3245652879875,
+      "slow": 485.41138960233815,
+      "oracle": 538.7281905942787,
+      "threshold": 486.4411182948071,
+      "threshold_defer_share": 0.4975797833082396,
+      "learned": 486.4363947686948,
+      "learned_defer_share": 0.4696082425530659
+     },
+     "oos": {
+      "fast": 473.28450508730833,
+      "slow": 473.74567795664944,
+      "oracle": 544.9607143299748,
+      "threshold": 475.1273376212961,
+      "threshold_defer_share": 0.5100860071135567,
+      "learned": 475.5301086862228,
+      "learned_defer_share": 0.46717973503860405
+     }
+    },
+    {
+     "infra_ms": 0.01,
+     "tau": 0.14,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 483.56185634673443,
+      "slow": 489.16985219924396,
+      "oracle": 541.5657306968659,
+      "threshold": 490.00916213532116,
+      "threshold_defer_share": 0.48258995400369403,
+      "learned": 493.61700152879047,
+      "learned_defer_share": 0.380870363077788
+     },
+     "test": {
+      "fast": 476.09246302364716,
+      "slow": 478.99034629350814,
+      "oracle": 532.1158444779027,
+      "threshold": 480.018894104449,
+      "threshold_defer_share": 0.4975797833082396,
+      "learned": 480.019484545213,
+      "learned_defer_share": 0.3896200513683465
+     },
+     "oos": {
+      "fast": 466.55776356718843,
+      "slow": 466.8527159162732,
+      "oracle": 537.7456903496053,
+      "threshold": 468.2425859141664,
+      "threshold_defer_share": 0.5100860071135567,
+      "learned": 469.11938754012215,
+      "learned_defer_share": 0.3856189042148443
+     }
+    },
+    {
+     "infra_ms": 0.02,
+     "tau": 0.08,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 467.59706758632757,
+      "slow": 465.65856659652525,
+      "oracle": 524.7138987338751,
+      "threshold": 472.4002275285704,
+      "threshold_defer_share": 0.2920135615513842,
+      "learned": 478.32180442354786,
+      "learned_defer_share": 0.33686824690297285
+     },
+     "test": {
+      "fast": 462.1072830868243,
+      "slow": 460.11926903433414,
+      "oracle": 517.1818262332831,
+      "threshold": 464.7583621173206,
+      "threshold_defer_share": 0.30374634664777256,
+      "learned": 465.2708647004989,
+      "learned_defer_share": 0.3502270244737697
+     },
+     "oos": {
+      "fast": 450.72638212440046,
+      "slow": 445.6469742598307,
+      "oracle": 520.8328685974892,
+      "threshold": 452.16381009034467,
+      "threshold_defer_share": 0.30985766690213284,
+      "learned": 452.6829200282559,
+      "learned_defer_share": 0.3463183626426739
+     }
+    },
+    {
+     "infra_ms": 0.05,
+     "tau": 0.45,
+     "learned_threshold": 0.05,
+     "val": {
+      "fast": -156.65527697890852,
+      "slow": -154.56628360720296,
+      "oracle": -138.61939482173614,
+      "threshold": -154.51722441662656,
+      "threshold_defer_share": 0.9975019590528129,
+      "learned": -154.51722441662656,
+      "learned_defer_share": 0.9999854148352341
+     },
+     "test": {
+      "fast": -160.8466920556195,
+      "slow": -159.75555752369144,
+      "oracle": -143.33362855371533,
+      "threshold": -159.71658843326546,
+      "threshold_defer_share": 0.9990576565406075,
+      "learned": -159.71658843326546,
+      "learned_defer_share": 0.9999952764738878
+     },
+     "oos": {
+      "fast": -161.28719435872648,
+      "slow": -160.82571166548934,
+      "oracle": -139.10519760568093,
+      "threshold": -160.77877334523058,
+      "threshold_defer_share": 0.9988660445402833,
+      "learned": -160.77861843328253,
+      "learned_defer_share": 0.9999907052831171
+     }
+    },
+    {
+     "infra_ms": 0.1,
+     "tau": 0.38,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": -153.0964967760156,
+      "slow": -151.24948454701791,
+      "oracle": -135.71363222313713,
+      "threshold": -151.2196512554512,
+      "threshold_defer_share": 0.9495645002393293,
+      "learned": -150.43205235808966,
+      "learned_defer_share": 0.45446577856272485
+     },
+     "test": {
+      "fast": -157.85670002656985,
+      "slow": -156.9397455200307,
+      "oracle": -140.87030968618072,
+      "threshold": -156.9220322971098,
+      "threshold_defer_share": 0.9583373188084905,
+      "learned": -157.00941753018628,
+      "learned_defer_share": 0.46303781773093616
+     },
+     "oos": {
+      "fast": -157.58464388841384,
+      "slow": -157.251428288161,
+      "oracle": -136.11911489509362,
+      "threshold": -157.2254030808888,
+      "threshold_defer_share": 0.9645096727020361,
+      "learned": -157.10147352244985,
+      "learned_defer_share": 0.47491696719584586
+     }
+    },
+    {
+     "infra_ms": 0.2,
+     "tau": 0.42,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": -148.48294397573028,
+      "slow": -146.8666425348486,
+      "oracle": -131.83729320556728,
+      "threshold": -146.83879812938633,
+      "threshold_defer_share": 0.9850555098111752,
+      "learned": -146.35350991990092,
+      "learned_defer_share": 0.46439429799613097
+     },
+     "test": {
+      "fast": -153.84937856109585,
+      "slow": -153.14084964425945,
+      "oracle": -137.48413190446666,
+      "threshold": -153.12549818439464,
+      "threshold_defer_share": 0.9908198270008561,
+      "learned": -153.1591533079444,
+      "learned_defer_share": 0.47311900333599033
+     },
+     "oos": {
+      "fast": -152.95835347188657,
+      "slow": -152.7495321659169,
+      "oracle": -132.3003804637444,
+      "threshold": -152.72939361267055,
+      "threshold_defer_share": 0.9912747394381034,
+      "learned": -152.61104088436133,
+      "learned_defer_share": 0.48213462467933227
+     }
+    },
+    {
+     "infra_ms": 0.5,
+     "tau": 0.27,
+     "learned_threshold": 0.37499999999999994,
+     "val": {
+      "fast": -138.33299522269556,
+      "slow": -137.21457826996078,
+      "oracle": -123.32486067852838,
+      "threshold": -137.1986671811252,
+      "threshold_defer_share": 0.7815792020854134,
+      "learned": -136.99447487440185,
+      "learned_defer_share": 0.5155948559449794
+     },
+     "test": {
+      "fast": -144.79733120774657,
+      "slow": -144.41472559265492,
+      "oracle": -129.7511292179612,
+      "threshold": -144.41354471112686,
+      "threshold_defer_share": 0.7923526112242789,
+      "learned": -144.43539101939598,
+      "learned_defer_share": 0.5260697310542319
+     },
+     "oos": {
+      "fast": -142.93601516897795,
+      "slow": -142.92098871001724,
+      "oracle": -123.98997409872229,
+      "threshold": -142.91122925729016,
+      "threshold_defer_share": 0.8151265320791662,
+      "learned": -142.83950502534358,
+      "learned_defer_share": 0.5405293031440929
+     }
+    },
+    {
+     "infra_ms": 1.0,
+     "tau": 0.27,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": -130.5710357190685,
+      "slow": -129.71979246636462,
+      "oracle": -116.75358098943106,
+      "threshold": -129.7105109978772,
+      "threshold_defer_share": 0.7815792020854134,
+      "learned": -128.72932718634937,
+      "learned_defer_share": 0.39666874836745597
+     },
+     "test": {
+      "fast": -137.5349098101733,
+      "slow": -137.3619106663124,
+      "oracle": -123.54795855105837,
+      "threshold": -137.35659669943612,
+      "threshold_defer_share": 0.7923526112242789,
+      "learned": -137.35954890325627,
+      "learned_defer_share": 0.40655507336226493
+     },
+     "oos": {
+      "fast": -134.94550197667647,
+      "slow": -135.04913806992104,
+      "oracle": -117.32566209366595,
+      "threshold": -135.04154738446667,
+      "threshold_defer_share": 0.8151265320791662,
+      "learned": -134.88214298992452,
+      "learned_defer_share": 0.41377879813114227
+     }
+    }
+   ],
+   "lgbm": [
+    {
+     "infra_ms": 0.001,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 497.0093782609445,
+      "slow": 435.46130887268606,
+      "oracle": 551.5134760292817,
+      "threshold": 497.5742219146078,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 502.1068933466456,
+      "learned_defer_share": 0.11266774596885935
+     },
+     "test": {
+      "fast": 489.72042629823164,
+      "slow": 434.44454285123845,
+      "oracle": 547.0793847607239,
+      "threshold": 489.8414666548578,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 489.97372538600064,
+      "learned_defer_share": 0.11787795589407493
+     },
+     "oos": {
+      "fast": 481.09408112428895,
+      "slow": 422.74959413069615,
+      "oracle": 543.498655364291,
+      "threshold": 481.67933846401706,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 481.7329379980419,
+      "learned_defer_share": 0.12058934701515658
+     }
+    },
+    {
+     "infra_ms": 0.005,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 489.81822906929415,
+      "slow": 429.4535469131825,
+      "oracle": 543.8469830586682,
+      "threshold": 490.3897023433056,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 493.9571010526511,
+      "learned_defer_share": 0.11532887557661123
+     },
+     "test": {
+      "fast": 482.3245652879875,
+      "slow": 428.87904820948836,
+      "oracle": 539.1468130959761,
+      "threshold": 482.4550526968382,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 482.76444365719004,
+      "learned_defer_share": 0.12295574646473592
+     },
+     "oos": {
+      "fast": 473.28450508730833,
+      "slow": 415.8628285682418,
+      "oracle": 535.1174542390106,
+      "threshold": 473.84993369768625,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 473.756831616909,
+      "learned_defer_share": 0.1328026049993184
+     }
+    },
+    {
+     "infra_ms": 0.01,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 483.56185634673443,
+      "slow": 424.061676684023,
+      "oracle": 536.9548297447199,
+      "threshold": 484.1233851902237,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 489.57956273676035,
+      "learned_defer_share": 0.11156988083920386
+     },
+     "test": {
+      "fast": 476.09246302364716,
+      "slow": 423.94355386295865,
+      "oracle": 532.2475127682816,
+      "threshold": 476.2359401293065,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 476.52820830750153,
+      "learned_defer_share": 0.11979806925870162
+     },
+     "oos": {
+      "fast": 466.55776356718843,
+      "slow": 410.0277602210903,
+      "oracle": 527.6858633552689,
+      "threshold": 467.12954356743626,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 466.7713871435476,
+      "learned_defer_share": 0.13198745832868597
+     }
+    },
+    {
+     "infra_ms": 0.02,
+     "tau": 0.01,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": 467.59706758632757,
+      "slow": 416.1081211523341,
+      "oracle": 519.8689721834389,
+      "threshold": 468.15130384743384,
+      "threshold_defer_share": 0.03748652529664236,
+      "learned": 472.58519393628404,
+      "learned_defer_share": 0.11836524169606903
+     },
+     "test": {
+      "fast": 462.1072830868243,
+      "slow": 416.5099046438166,
+      "oracle": 517.2520886842028,
+      "threshold": 462.27260650075283,
+      "threshold_defer_share": 0.039221799073008,
+      "learned": 462.1928969976087,
+      "learned_defer_share": 0.12817642370029228
+     },
+     "oos": {
+      "fast": 450.72638212440046,
+      "slow": 401.0898055545228,
+      "oracle": 510.65871658549275,
+      "threshold": 451.32077926906345,
+      "threshold_defer_share": 0.0398216653654063,
+      "learned": 450.6859501059598,
+      "learned_defer_share": 0.142821690151318
+     }
+    },
+    {
+     "infra_ms": 0.05,
+     "tau": 0.47000000000000003,
+     "learned_threshold": 0.32499999999999996,
+     "val": {
+      "fast": -156.65527697890852,
+      "slow": -153.98950663691295,
+      "oracle": -139.05628680267995,
+      "threshold": -153.95304372499805,
+      "threshold_defer_share": 0.9999124890114043,
+      "learned": -153.78067359594584,
+      "learned_defer_share": 0.8563043048776768
+     },
+     "test": {
+      "fast": -160.8466920556195,
+      "slow": -158.78192070380538,
+      "oracle": -142.25961680394414,
+      "threshold": -158.7529891063679,
+      "threshold_defer_share": 0.9999657544356862,
+      "learned": -158.79136775602987,
+      "learned_defer_share": 0.858637853157382
+     },
+     "oos": {
+      "fast": -161.28719435872648,
+      "slow": -158.319546169957,
+      "oracle": -141.20162099862438,
+      "threshold": -158.28747939671092,
+      "threshold_defer_share": 0.9999519772961049,
+      "learned": -158.34603611307332,
+      "learned_defer_share": 0.8734886790348366
+     }
+    },
+    {
+     "infra_ms": 0.1,
+     "tau": 0.48,
+     "learned_threshold": 0.32499999999999996,
+     "val": {
+      "fast": -153.0964967760156,
+      "slow": -151.19313277405854,
+      "oracle": -136.58277545078104,
+      "threshold": -151.17655872318815,
+      "threshold_defer_share": 0.9999986740759303,
+      "learned": -151.10694770953248,
+      "learned_defer_share": 0.8195457118952626
+     },
+     "test": {
+      "fast": -157.85670002656985,
+      "slow": -156.37587459038173,
+      "oracle": -140.14052490183923,
+      "threshold": -156.35639004516872,
+      "threshold_defer_share": 0.9999976382369439,
+      "learned": -156.400673102471,
+      "learned_defer_share": 0.830426593452012
+     },
+     "oos": {
+      "fast": -157.58464388841384,
+      "slow": -155.48016507417185,
+      "oracle": -138.72117088646812,
+      "threshold": -155.45909704923722,
+      "threshold_defer_share": 0.9999888463397405,
+      "learned": -155.50371169027525,
+      "learned_defer_share": 0.8502940228773965
+     }
+    },
+    {
+     "infra_ms": 0.2,
+     "tau": 0.46,
+     "learned_threshold": 0.32499999999999996,
+     "val": {
+      "fast": -148.48294397573028,
+      "slow": -146.78310931846178,
+      "oracle": -132.65141058432147,
+      "threshold": -146.7599056472432,
+      "threshold_defer_share": 0.9992402455081008,
+      "learned": -146.67239465864748,
+      "learned_defer_share": 0.8526434285214223
+     },
+     "test": {
+      "fast": -153.84937856109585,
+      "slow": -152.70333303811296,
+      "oracle": -136.86889262834706,
+      "threshold": -152.68798157824818,
+      "threshold_defer_share": 0.9997118649071531,
+      "learned": -152.71868449797773,
+      "learned_defer_share": 0.8491896200513683
+     },
+     "oos": {
+      "fast": -152.95835347188657,
+      "slow": -151.24161926361057,
+      "oracle": -134.98144154862376,
+      "threshold": -151.22333965374082,
+      "threshold_defer_share": 0.9996827403303962,
+      "learned": -151.26284220049325,
+      "learned_defer_share": 0.8679415919991077
+     }
+    },
+    {
+     "infra_ms": 0.5,
+     "tau": 0.45,
+     "learned_threshold": 0.05,
+     "val": {
+      "fast": -138.33299522269556,
+      "slow": -137.41810761464933,
+      "oracle": -124.26096307168874,
+      "threshold": -137.40551133598782,
+      "threshold_defer_share": 0.9975019590528129,
+      "learned": -137.40551133598782,
+      "learned_defer_share": 1.0
+     },
+     "test": {
+      "fast": -144.79733120774657,
+      "slow": -144.1519794526614,
+      "oracle": -129.25102589082752,
+      "threshold": -144.1401706373808,
+      "threshold_defer_share": 0.9990576565406075,
+      "learned": -144.14135151890886,
+      "learned_defer_share": 1.0
+     },
+     "oos": {
+      "fast": -142.93601516897795,
+      "slow": -141.8228179102998,
+      "oracle": -126.6823437558092,
+      "threshold": -141.81135442614416,
+      "threshold_defer_share": 0.9988660445402833,
+      "learned": -141.81057986640394,
+      "learned_defer_share": 1.0
+     }
+    },
+    {
+     "infra_ms": 1.0,
+     "tau": 0.46,
+     "learned_threshold": 0.49999999999999994,
+     "val": {
+      "fast": -130.5710357190685,
+      "slow": -129.99160690063923,
+      "oracle": -117.60615016620459,
+      "threshold": -129.98696616639552,
+      "threshold_defer_share": 0.9992402455081008,
+      "learned": -129.0654489380011,
+      "learned_defer_share": 0.21340350123509827
+     },
+     "test": {
+      "fast": -137.5349098101733,
+      "slow": -137.2272901721135,
+      "oracle": -123.11811767484427,
+      "threshold": -137.2196144421811,
+      "threshold_defer_share": 0.9997118649071531,
+      "learned": -137.22610929058544,
+      "learned_defer_share": 0.22138930711776342
+     },
+     "oos": {
+      "fast": -134.94550197667647,
+      "slow": -134.26110099019718,
+      "oracle": -120.01260983257117,
+      "threshold": -134.25691836759987,
+      "threshold_defer_share": 0.9996827403303962,
+      "learned": -134.44219305746614,
+      "learned_defer_share": 0.23859693150413305
+     }
+    }
+   ],
+   "deeplob": [
+    {
+     "infra_ms": 0.001,
+     "tau": 0.0,
+     "learned_threshold": 0.825,
+     "val": {
+      "fast": 497.0093782609445,
+      "slow": -124.559295987356,
+      "oracle": 568.9666145578507,
+      "threshold": 497.0093782609445,
+      "threshold_defer_share": 0.0,
+      "learned": 497.011367147049,
+      "learned_defer_share": 1.0607392557057827e-05
+     },
+     "test": {
+      "fast": 489.72042629823164,
+      "slow": -131.70489770613764,
+      "oracle": 560.2349954240841,
+      "threshold": 489.72042629823164,
+      "threshold_defer_share": 0.0,
+      "learned": 489.72042629823164,
+      "learned_defer_share": 0.0
+     },
+     "oos": {
+      "fast": 481.09408112428895,
+      "slow": -128.52486646590077,
+      "oracle": 557.7700734902281,
+      "threshold": 481.09408112428895,
+      "threshold_defer_share": 0.0,
+      "learned": 481.09377130039286,
+      "learned_defer_share": 3.098238960974582e-07
+     }
+    },
+    {
+     "infra_ms": 0.005,
+     "tau": 0.0,
+     "learned_threshold": 0.9249999999999999,
+     "val": {
+      "fast": 489.81822906929415,
+      "slow": -124.53145158189372,
+      "oracle": 560.8632296062933,
+      "threshold": 489.81822906929415,
+      "threshold_defer_share": 0.0,
+      "learned": 489.81822906929415,
+      "learned_defer_share": 0.0
+     },
+     "test": {
+      "fast": 482.3245652879875,
+      "slow": -131.68718448321673,
+      "oracle": 552.0201930741299,
+      "threshold": 482.3245652879875,
+      "threshold_defer_share": 0.0,
+      "learned": 482.32220352493135,
+      "learned_defer_share": 2.3617630561213944e-06
+     },
+     "oos": {
+      "fast": 473.28450508730833,
+      "slow": -128.50101002590128,
+      "oracle": 548.9360647408014,
+      "threshold": 473.28450508730833,
+      "threshold_defer_share": 0.0,
+      "learned": 473.28450508730833,
+      "learned_defer_share": 0.0
+     }
+    },
+    {
+     "infra_ms": 0.01,
+     "tau": 0.0,
+     "learned_threshold": 0.9,
+     "val": {
+      "fast": 483.56185634673443,
+      "slow": -124.50493310050106,
+      "oracle": 553.5156213744264,
+      "threshold": 483.56185634673443,
+      "threshold_defer_share": 0.0,
+      "learned": 483.56185634673443,
+      "learned_defer_share": 0.0
+     },
+     "test": {
+      "fast": 476.09246302364716,
+      "slow": -131.65352935966698,
+      "oracle": 544.8303958905323,
+      "threshold": 476.09246302364716,
+      "threshold_defer_share": 0.0,
+      "learned": 476.0930534644112,
+      "learned_defer_share": 1.1808815280606972e-06
+     },
+     "oos": {
+      "fast": 466.55776356718843,
+      "slow": -128.47080219603177,
+      "oracle": 541.0587921825235,
+      "threshold": 466.55776356718843,
+      "threshold_defer_share": 0.0,
+      "learned": 466.55714391939625,
+      "learned_defer_share": 6.196477921949164e-07
+     }
+    },
+    {
+     "infra_ms": 0.02,
+     "tau": 0.0,
+     "learned_threshold": 0.9,
+     "val": {
+      "fast": 467.59706758632757,
+      "slow": -124.45123317568097,
+      "oracle": 535.7561943857722,
+      "threshold": 467.59706758632757,
+      "threshold_defer_share": 0.0,
+      "learned": 467.6003823965017,
+      "learned_defer_share": 6.629620348161142e-06
+     },
+     "test": {
+      "fast": 462.1072830868243,
+      "slow": -131.595075724028,
+      "oracle": 529.3502199391846,
+      "threshold": 462.1072830868243,
+      "threshold_defer_share": 0.0,
+      "learned": 462.10551176453225,
+      "learned_defer_share": 3.542644584182092e-06
+     },
+     "oos": {
+      "fast": 450.72638212440046,
+      "slow": -128.4108512721369,
+      "oracle": 523.4654422426293,
+      "threshold": 450.72638212440046,
+      "threshold_defer_share": 0.0,
+      "learned": 450.7254526527122,
+      "learned_defer_share": 1.2392955843898327e-06
+     }
+    },
+    {
+     "infra_ms": 0.05,
+     "tau": 0.48,
+     "learned_threshold": 0.32499999999999996,
+     "val": {
+      "fast": -156.65527697890852,
+      "slow": -124.30737041412586,
+      "oracle": -93.66460220289025,
+      "threshold": -124.3047185659866,
+      "threshold_defer_share": 0.9999986740759303,
+      "learned": -123.97655235875263,
+      "learned_defer_share": 0.9925018993862298
+     },
+     "test": {
+      "fast": -160.8466920556195,
+      "slow": -131.4238479024592,
+      "oracle": -97.82481622531219,
+      "threshold": -131.42148613940307,
+      "threshold_defer_share": 0.9999976382369439,
+      "learned": -131.42857142857142,
+      "learned_defer_share": 0.9911209517905116
+     },
+     "oos": {
+      "fast": -161.28719435872648,
+      "slow": -128.2410677770755,
+      "oracle": -94.12697822557658,
+      "threshold": -128.23936374564698,
+      "threshold_defer_share": 0.9999888463397405,
+      "learned": -128.25516476434794,
+      "learned_defer_share": 0.9916003643529018
+     }
+    },
+    {
+     "infra_ms": 0.1,
+     "tau": 0.48,
+     "learned_threshold": 0.39999999999999997,
+     "val": {
+      "fast": -153.0964967760156,
+      "slow": -124.04815225851276,
+      "oracle": -93.47830987110692,
+      "threshold": -124.04748929647795,
+      "threshold_defer_share": 0.9999986740759303,
+      "learned": -123.56883070734072,
+      "learned_defer_share": 0.9853405834861461
+     },
+     "test": {
+      "fast": -157.85670002656985,
+      "slow": -131.16228264399373,
+      "oracle": -97.63587518082248,
+      "threshold": -131.1616922032297,
+      "threshold_defer_share": 0.9999976382369439,
+      "learned": -131.18235762997077,
+      "learned_defer_share": 0.9838797862604434
+     },
+     "oos": {
+      "fast": -157.58464388841384,
+      "slow": -127.95138243422439,
+      "oracle": -93.92141007051592,
+      "threshold": -127.94874893110756,
+      "threshold_defer_share": 0.9999888463397405,
+      "learned": -128.00002478591168,
+      "learned_defer_share": 0.9842538201286389
+     }
+    },
+    {
+     "infra_ms": 0.2,
+     "tau": 0.48,
+     "learned_threshold": 0.37499999999999994,
+     "val": {
+      "fast": -148.48294397573028,
+      "slow": -123.53899741577398,
+      "oracle": -93.10904001771435,
+      "threshold": -123.53767149170436,
+      "threshold_defer_share": 0.9999986740759303,
+      "learned": -123.10807209314352,
+      "learned_defer_share": 0.9888304156374181
+     },
+     "test": {
+      "fast": -153.84937856109585,
+      "slow": -130.6474182977593,
+      "oracle": -97.27747763705607,
+      "threshold": -130.64682785699526,
+      "threshold_defer_share": 0.9999976382369439,
+      "learned": -130.69465355888173,
+      "learned_defer_share": 0.9878345584979187
+     },
+     "oos": {
+      "fast": -152.95835347188657,
+      "slow": -127.3896717105997,
+      "oracle": -93.52406092377093,
+      "threshold": -127.38796767917115,
+      "threshold_defer_share": 0.9999888463397405,
+      "learned": -127.42034427631336,
+      "learned_defer_share": 0.9886579668116643
+     }
+    },
+    {
+     "infra_ms": 0.5,
+     "tau": 0.48,
+     "learned_threshold": 0.44999999999999996,
+     "val": {
+      "fast": -138.33299522269556,
+      "slow": -122.13815863620754,
+      "oracle": -92.06818962305304,
+      "threshold": -122.13749567417271,
+      "threshold_defer_share": 0.9999986740759303,
+      "learned": -121.43541887930246,
+      "learned_defer_share": 0.9639534282429782
+     },
+     "test": {
+      "fast": -144.79733120774657,
+      "slow": -129.2008384258849,
+      "oracle": -96.24656806305907,
+      "threshold": -129.19965754435685,
+      "threshold_defer_share": 0.9999976382369439,
+      "learned": -129.37442801050986,
+      "learned_defer_share": 0.9600495970241786
+     },
+     "oos": {
+      "fast": -142.93601516897795,
+      "slow": -125.84860765141093,
+      "oracle": -92.43502992898836,
+      "threshold": -125.84674870803437,
+      "threshold_defer_share": 0.9999888463397405,
+      "learned": -125.91351575764337,
+      "learned_defer_share": 0.963272236061023
+     }
+    },
+    {
+     "infra_ms": 1.0,
+     "tau": 0.48,
+     "learned_threshold": 0.37499999999999994,
+     "val": {
+      "fast": -130.5710357190685,
+      "slow": -120.28783159703576,
+      "oracle": -90.69585821098369,
+      "threshold": -120.28650567296613,
+      "threshold_defer_share": 0.9999986740759303,
+      "learned": -119.73956199424283,
+      "learned_defer_share": 0.9642119834365566
+     },
+     "test": {
+      "fast": -137.5349098101733,
+      "slow": -127.19747291352995,
+      "oracle": -94.8289197886222,
+      "threshold": -127.19688247276592,
+      "threshold_defer_share": 0.9999976382369439,
+      "learned": -127.20219643964221,
+      "learned_defer_share": 0.9626097481770142
+     },
+     "oos": {
+      "fast": -134.94550197667647,
+      "slow": -123.60687685119778,
+      "oracle": -90.84361948668376,
+      "threshold": -123.60486299587315,
+      "threshold_defer_share": 0.9999888463397405,
+      "learned": -123.59030127275656,
+      "learned_defer_share": 0.9652628545934491
+     }
+    }
+   ]
+  }
+ }
+}

@@ -15,8 +15,9 @@ Scoring is the same as `code/sim/latency_sim.py`: +1 tick if right and in time, 
 
 ## Data
 
-`demo_data.js` is currently a **synthetic placeholder** (the page shows a red "SYNTHETIC" badge). After the
-models are rebuilt and scored on the out-of-sample days, replace it with real predictions:
+`demo_data.js` is a **synthetic placeholder** (the page shows a red "SYNTHETIC" badge). Real windows are written
+to `demo_data_real.js`, which the page loads instead when it exists. That file is git-ignored: the Nasdaq sample
+files carry no redistribution licence, so real market data stays out of the public repository. Build it locally:
 
 ```bash
 python demo/build_demo_data.py --day 2025-12-16 --symbol QQQ --minutes 2            # busiest 2-minute window

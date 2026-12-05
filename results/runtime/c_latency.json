@@ -1,0 +1,20 @@
+{
+ "mlp": {
+  "model": "kd_lgbm_a0.5",
+  "p50_ns": 487.6,
+  "p99_ns": 561.8,
+  "mean_ns": 494.8,
+  "n": 20000,
+  "max_abs_prob_diff": 3.5762786865234375e-07,
+  "decision_agreement": 1.0
+ },
+ "raw_conv": {
+  "model": "kd_ens",
+  "p50_ns": 1532.6,
+  "p99_ns": 1850.9,
+  "mean_ns": 1558.7,
+  "n": 20000,
+  "max_abs_prob_diff": 2.980232238769531e-07,
+  "decision_agreement": 1.0
+ }
+}

@@ -56,3 +56,9 @@
   A lottery-ticket pruning, B int8 PTQ/QAT with a NEON C runtime, C deadline-aware cascade, D multi-symbol
   pre-training + fine-tuning + distillation. C runtime (random weights): MLP 0.49 us float / 0.33 us int8,
   tiny conv 1.53 / 0.73 us, vs 10.5 / 21.9 us in TorchScript. Running overnight (code/run_overnight2.sh).
+
+05/12: A-D finished. A: lottery tickets keep 17-21% of weights at no loss; ticket > fresh init > random mask at
+  high sparsity. B: int8 loss located in the first-layer input; clipping it (chosen on validation) gives <= 0.07 pt
+  loss, C int8 0.23-0.73 us; per-channel (SmoothQuant-style) worse. C: cascades +4 ticks at best. D: pre-training
+  on 16 stocks transfers (0.645 zero-shot) but fine-tuning is 0.2 pt below scratch. Out-of-sample days confirm
+  the ranking. Demo now on real Dec 16 data. Write-up results/optimisation_results.md, figure results/pareto.png.

@@ -41,7 +41,10 @@ TODO: link to deployed demo and setup steps, if any.
 | `code/data/` | ITCH download, parser, order-book rebuild, features (`download_itch.py`, `itch_parse.py`, `book.py`, `features.py`, `select_symbols.py`) |
 | `deeplob_reproduction/` | **DeepLOB reproduction on FI-2010** (paper Table II): model, training script, results, figure, own README |
 | `code/models/` | Baselines (`baselines.py`), MLPs (`mlp.py`), learning curve (`learning_curve.py`), batch-1 latency (`latency.py`), DeepLOB on Nasdaq (`train_deeplob_itch.py`), saved test predictions (`save_predictions.py`), distillation (`distill.py`), raw-window students (`students.py`, `distill_raw.py`) |
-| `code/sim/` | Latency-aware market-making simulator (`latency_sim.py`) |
+| `code/sim/` | Latency-aware market-making simulator (`latency_sim.py`), deadline-aware cascade (`cascade.py`) |
+| `code/compress/` | Lottery-ticket pruning (`prune.py`), int8 PTQ/QAT (`quant.py`) |
+| `code/runtime/` | Plain-C batch-1 runtime for the students, float32 and NEON int8 (`student_bench.c`, `bench.py`) |
+| `demo/` | Live demo: offline replay of model decisions with a latency slider (`index.html`) |
 | `code/run_overnight.sh` | Low-priority queue for the long GPU runs |
 | `code/analysis/` | Figures (`plot_baselines.py`, `plot_learning_curve.py`) |
 | `research/` | Literature notes and the implementation plan |
@@ -136,6 +139,18 @@ well as the features lets it absorb DeepLOB's edge: a distilled 8.4k-parameter t
 accuracy, above both LightGBM (0.663) and DeepLOB (0.663), and the DeepLOB + LightGBM teacher, worst for the
 features-only student, becomes the best. In PyTorch its 22 us inference still costs more than the accuracy
 gains at co-located speeds; a C implementation (all students need < 0.03 MFLOPs) is the next step.
+
+**Optimisation, out-of-sample check and fine-tuning (2026-12-04/05).** Full write-up:
+[results/optimisation_results.md](results/optimisation_results.md).
+- Untouched days (Dec 16-18 2025, Jun 12 2026, 3.2M rows) confirm the test-day ranking; six months later every
+  model loses 2-3 points.
+- In plain C the distilled students run in 0.3-1.5 µs (vs 10-22 µs in TorchScript); the distilled tiny conv is
+  more accurate than DeepLOB at 1/1,000-1/3,000 of its latency.
+- Lottery-ticket pruning keeps only 17-21% of weights at no accuracy cost; int8 costs ≤ 0.07 points once the first
+  layer's input range is clipped (chosen on validation). Cascades, SmoothQuant-style scaling and multi-stock
+  pre-training did not help.
+
+![Accuracy vs latency](results/pareto.png)
 
 ## 8. Conclusion
 

@@ -1,7 +1,8 @@
 """Cut a short replay window for the live demo (demo/index.html) from the saved model predictions.
 
-Writes demo/demo_data.js (`window.DEMO_DATA = {...}`), loaded with a <script> tag so the page also works
-from file:// with no server or network.
+Writes `window.DEMO_DATA = {...}` to demo/demo_data_real.js (real data; git-ignored, because the Nasdaq sample
+files carry no redistribution licence) or demo/demo_data.js (synthetic placeholder, committed). The page loads
+both with <script> tags (works from file:// with no server); the real file wins when it exists.
 
 Real data (after code/run_rebuild.sh and the out-of-sample scoring):
     python demo/build_demo_data.py --day 2025-12-16 --symbol QQQ --minutes 2          # busiest window
@@ -22,7 +23,8 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "code"))
-OUT = Path(__file__).resolve().parent / "demo_data.js"
+OUT = Path(__file__).resolve().parent / "demo_data.js"            # synthetic placeholder (committed)
+OUT_REAL = Path(__file__).resolve().parent / "demo_data_real.js"  # real Nasdaq window (git-ignored: data licence)
 COLORS = {"mlp_kd": "#2a78d6", "raw_conv": "#eda100", "lgbm": "#eb6834", "deeplob": "#1baf7a"}
 
 
@@ -77,7 +79,9 @@ def real(day, symbol, minutes, start):
     idx = win["i"].to_numpy()
     mid, spr = win["mid"].to_numpy(), win["spread"].to_numpy()
     hh, mm, ss = t0 // 3_600_000_000_000, (t0 // 60_000_000_000) % 60, (t0 // 1_000_000_000) % 60
-    return dict(synthetic=False, symbol=symbol, day=day, start=f"{hh:02d}:{mm:02d}:{ss:02d}",
+    note = ("busiest window of the day (most price moves within 1 ms of a decision), which favours fast models"
+            if not start else "window chosen by hand")
+    return dict(synthetic=False, symbol=symbol, day=day, start=f"{hh:02d}:{mm:02d}:{ss:02d}", window_note=note,
                 t_ms=((win["ts"].to_numpy() - t0) / 1e6).round(4).tolist(),
                 bid=(mid - spr / 2).round(1).tolist(), ask=(mid + spr / 2).round(1).tolist(),
                 y=win["y_next"].to_list(), dt_ms=win["dt_next_ms"].to_numpy().round(4).tolist(),
@@ -115,8 +119,9 @@ def main():
     meta, src = models_meta(us, src)
     data = synthetic(a.minutes) if a.synthetic else real(a.day, a.symbol, a.minutes, a.start)
     data.update(models=meta, latency_source=src, cost_ticks=0.5)
-    OUT.write_text("window.DEMO_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
-    print(f"wrote {OUT} ({len(data['t_ms']):,} decision rows, {'SYNTHETIC' if data['synthetic'] else data['day']})")
+    out = OUT if a.synthetic else OUT_REAL
+    out.write_text("window.DEMO_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
+    print(f"wrote {out} ({len(data['t_ms']):,} decision rows, {'SYNTHETIC' if data['synthetic'] else data['day']})")
 
 
 if __name__ == "__main__":

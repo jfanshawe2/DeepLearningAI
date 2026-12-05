@@ -78,7 +78,7 @@ def input_norms(model, arch, D, n=50_000):
         if mname + ".weight" in names:
             hooks.append(mod.register_forward_hook(hook(mname + ".weight")))
     X, R, S, _ = D["train"]
-    idx = torch.arange(min(n, len(X)))
+    idx = torch.arange(min(n, len(X)), device=X.device)
     with torch.no_grad():
         fwd(model, arch, X[idx], None if R is None else R[idx], S[idx])
     for h in hooks:
@@ -101,7 +101,7 @@ def prune_unstructured(model, masks, arch, D, wanda=False):
         k = int(round(alive * rate))
         m = masks[n].clone()
         if k > 0:
-            thr = torch.kthvalue(score[masks[n] > 0].flatten(), k).values
+            thr = torch.kthvalue(score[masks[n] > 0].flatten().cpu(), k).values.item()
             m[(score <= thr) & (masks[n] > 0)] = 0
         new[n] = m
     return new
@@ -155,7 +155,7 @@ def random_like(masks, model, seed):
         k = int(m.sum())
         flat = torch.zeros(m.numel())
         flat[torch.randperm(m.numel(), generator=g)[:k]] = 1
-        new[n] = flat.view_as(m)
+        new[n] = flat.view_as(m).to(m.device)
     return new
 
 
@@ -273,7 +273,7 @@ def export_structured(arch, sel):
         return None
     D, n_feat, n_sym = load(arch, with_oos=False)
     tgt, _ = kd_target(arch, D["train"][3])
-    saved = torch.load(STUDENTS / f"prune_{arch}_structured_masks.pt")
+    saved = torch.load(STUDENTS / f"prune_{arch}_structured_masks.pt", map_location=D["train"][0].device)
     masks = saved["masks"][k - 1]
     model = make(arch, n_feat, n_sym)
     model.load_state_dict(saved["rewind"])
@@ -297,7 +297,7 @@ def export_structured(arch, sel):
         ss["conv.2.weight"], ss["conv.2.bias"] = sd["conv.2.weight"][c2][:, c1], sd["conv.2.bias"][c2]
         conv_cols = torch.cat([torch.arange(off + j * 6, off + (j + 1) * 6) for j in c2.tolist()])
         cols = torch.cat([torch.arange(off), conv_cols, torch.arange(off + model.conv[2].out_channels * 6,
-                                                                   model.net[0].in_features)])
+                                                                   model.net[0].in_features)]).to(sd["net.0.weight"].device)
         ss["net.0.weight"], ss["net.0.bias"] = sd["net.0.weight"][h1][:, cols], sd["net.0.bias"][h1]
         ss["net.2.weight"], ss["net.2.bias"] = sd["net.2.weight"][h2][:, h1], sd["net.2.bias"][h2]
         ss["net.4.weight"], ss["net.4.bias"] = sd["net.4.weight"][:, h2], sd["net.4.bias"]
@@ -305,50 +305,74 @@ def export_structured(arch, sel):
     # check: the shrunk network gives the same outputs as the masked one
     from compress.common import probs
     diff = float(np.abs(probs(small, arch, D["val"]) - probs(model, arch, D["val"])).max())
-    torch.save({"state": small.state_dict(), "widths": widths}, STUDENTS / f"pruned_{arch}.pt")
+    torch.save({"state": {k_: v.cpu() for k_, v in small.state_dict().items()}, "widths": widths},
+               STUDENTS / f"pruned_{arch}.pt")
     log(f"  exported pruned_{arch}: widths {widths}, max |p diff| vs masked {diff:.2e}")
     return dict(widths=widths, max_prob_diff=diff, params=sum(p.numel() for p in small.parameters()))
 
 
 def report():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    colors = {"imp_unstructured": "#2a78d6", "imp_wanda": "#eb6834", "imp_structured": "#1baf7a",
-              "random_mask": "#8a8984", "random_reinit": "#eda100", "narrow_scratch": "#e87ba4"}
+    """Selection on the validation day, export of the chosen structured model, then the figure."""
     arches = [a for a in ("mlp", "raw_conv") if (OUT / f"{a}.json").exists()]
     summary = {}
-    fig, axes = plt.subplots(1, len(arches), figsize=(6.5 * len(arches), 4.4), dpi=200, squeeze=False)
-    for ax, arch in zip(axes[0], arches):
+    for arch in arches:
         sel = select(arch)
         sel["export"] = export_structured(arch, sel)
         summary[arch] = sel
-        for arm, v in sel.items():
-            if arm in ("dense", "export"):
-                continue
-            x = [1 - c["sparsity"] for c in v["curve"]]
-            y = [np.mean(c["test_acc"]) for c in v["curve"]]
-            lo = [min(c["test_acc"]) for c in v["curve"]]
-            hi = [max(c["test_acc"]) for c in v["curve"]]
-            ax.plot(x, y, color=colors[arm], lw=2, label=arm.replace("_", " "))
-            ax.fill_between(x, lo, hi, color=colors[arm], alpha=0.15, lw=0)
-            if v.get("selected_round"):
-                c = v["curve"][v["selected_round"] - 1]
-                ax.scatter([1 - c["sparsity"]], [np.mean(c["test_acc"])], color=colors[arm], s=40, zorder=5,
-                           edgecolor="white")
-        ax.axhline(sel["dense"]["test_acc"], color="#52514e", lw=1, ls="--", label="dense")
-        ax.set_xscale("log")
-        ax.invert_xaxis()
-        ax.set_xlabel("Fraction of weights remaining (log)")
-        ax.set_ylabel("Test accuracy (Dec 12)")
-        ax.set_title(f"{arch}: pruning curves (dots = chosen on validation day)", loc="left", fontsize=10)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-    axes[0][-1].legend(frameon=False, fontsize=7.5)
-    fig.tight_layout()
-    fig.savefig(OUT / "prune_curves.png")
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1))
     log("wrote", OUT / "summary.json")
+    plot()
+
+
+def plot():
+    """Figure from results/prune/summary.json (no retraining)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+    colors = {"imp_unstructured": "#2a78d6", "imp_wanda": "#eb6834", "imp_structured": "#1baf7a",
+              "random_mask": "#8a8984", "random_reinit": "#eda100", "narrow_scratch": "#e87ba4"}
+    names = {"imp_unstructured": "lottery ticket: weight magnitude", "imp_wanda": "lottery ticket: Wanda score",
+             "imp_structured": "lottery ticket: whole neurons", "random_mask": "control: random mask",
+             "random_reinit": "control: ticket mask, fresh init", "narrow_scratch": "control: narrow net from scratch"}
+    summary = json.loads((OUT / "summary.json").read_text())
+    titles = {"mlp": "Small MLP (4.7k params, features only)", "raw_conv": "Tiny conv (8.4k params, features + raw window)"}
+    fig, axes = plt.subplots(1, len(summary), figsize=(6.6 * len(summary), 4.6), dpi=200, squeeze=False)
+    for ax, (arch, sel) in zip(axes[0], summary.items()):
+        for arm in names:
+            if arm not in sel:
+                continue
+            v = sel[arm]
+            x = [1 - c["sparsity"] for c in v["curve"]]
+            y = [np.mean(c["test_acc"]) for c in v["curve"]]
+            ax.plot(x, y, color=colors[arm], lw=2, label=names[arm], ls=":" if arm.startswith(("random", "narrow")) else "-")
+            ax.fill_between(x, [min(c["test_acc"]) for c in v["curve"]], [max(c["test_acc"]) for c in v["curve"]],
+                            color=colors[arm], alpha=0.12, lw=0)
+            if v.get("selected_round"):
+                c = v["curve"][v["selected_round"] - 1]
+                ax.scatter([1 - c["sparsity"]], [np.mean(c["test_acc"])], color=colors[arm], s=45, zorder=5,
+                           edgecolor="white", linewidth=1.2)
+        ax.axhline(sel["dense"]["test_acc"], color="#52514e", lw=1, ls="--", label="dense (unpruned)")
+        ax.set_xscale("log")
+        ax.set_xlim(1.0, 0.035)
+        ticks = [1.0, 0.5, 0.3, 0.2, 0.1, 0.05]
+        ax.xaxis.set_major_locator(FixedLocator(ticks))
+        ax.xaxis.set_minor_locator(NullLocator())
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0%}"))
+        ax.set_xlabel("Weights remaining (log scale)", color="#52514e")
+        ax.set_ylabel("Test accuracy, Dec 12", color="#52514e")
+        ax.set_title(titles.get(arch, arch), loc="left", fontsize=10.5)
+        ax.yaxis.grid(True, color="#e4e3df", lw=0.8)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    h, lab = axes[0][0].get_legend_handles_labels()
+    fig.legend(h, lab, loc="lower center", ncol=4, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.035))
+    fig.text(0.01, 0.005, "Mean of seeds (band = min-max). Dots: sparsest round within the dense validation loss + "
+             "tolerance, chosen on the validation day (Dec 11). 20% of weights removed per round, rewound to epoch 1.",
+             fontsize=7, color="#8a8984")
+    fig.tight_layout(rect=(0, 0.14, 1, 1))
+    fig.savefig(OUT / "prune_curves.png")
+    log("wrote", OUT / "prune_curves.png")
 
 
 def main():
@@ -357,8 +381,9 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--plot", action="store_true", help="redraw the figure from summary.json only")
     a = ap.parse_args()
-    report() if a.report else run(a.arch, a.threads, a.smoke)
+    plot() if a.plot else report() if a.report else run(a.arch, a.threads, a.smoke)
 
 
 if __name__ == "__main__":

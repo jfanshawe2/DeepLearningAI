@@ -33,3 +33,6 @@ lightning_logs/
 .DS_Store
 .vscode/
 .idea/
+
+# Real market-data window for the demo (Nasdaq data is not redistributed)
+demo/demo_data_real.js

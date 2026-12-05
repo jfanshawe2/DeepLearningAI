@@ -95,6 +95,7 @@
 </main>
 <footer id="foot"></footer>
 <script src="demo_data.js"></script>
+<script src="demo_data_real.js"></script><!-- real Nasdaq window if built locally (git-ignored) -->
 <script>
 (() => {
   const D = window.DEMO_DATA;
@@ -103,7 +104,8 @@
   const fmtLat = ms => ms < 0.001 ? (ms * 1e6).toFixed(0) + " ns" : ms < 1 ? (ms * 1e3).toFixed(ms < 0.01 ? 2 : 1) + " µs" : ms.toFixed(2) + " ms";
   document.getElementById("dataLabel").innerHTML =
     `${D.symbol} · ${D.synthetic ? "synthetic placeholder data" : D.day + " (out-of-sample) from " + D.start + " ET"} · ${N.toLocaleString()} decisions · inference latencies: ${D.latency_source}` +
-    (D.synthetic ? '<span class="badge">SYNTHETIC — NOT RESULTS</span>' : "");
+    (D.synthetic ? '<span class="badge">SYNTHETIC — NOT RESULTS</span>' : "") +
+    (D.window_note ? `<br><span style="font-size:12px;color:var(--muted)">Window: ${D.window_note}.</span>` : "");
   document.getElementById("foot").textContent =
     "Replay of saved model predictions on held-out data. At each book update a model predicts the next mid move and pulls the quote about to be run over; " +
     `the pull lands after its inference time plus your infrastructure latency. +1 tick if right and in time, −${D.cost_ticks} if wrong and in time, 0 if the move came first (picked off, as with no model). ` +

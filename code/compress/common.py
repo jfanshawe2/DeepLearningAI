@@ -22,6 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
 from data import features_event as fe  # noqa: E402
 
+import os
+# Training device: the Apple GPU trains the tiny conv ~50x faster than the CPU (6 s vs 100-320 s per epoch).
+DEV = os.environ.get("COMPRESS_DEVICE") or ("mps" if torch.backends.mps.is_available() else "cpu")
 TEACH_DIR = config.DATA_DIR / "teachers"
 RAW_DIR = config.DATA_DIR / "raw_student"
 OOS_DAYS = ["2025-12-16", "2025-12-17", "2025-12-18", "2026-06-12"]
@@ -53,8 +56,9 @@ def teacher_probs(name, deeplob_file="p_up_train_seed0.npy"):
     return {"deeplob": p_dl, "lgbm": p_lg, "ens": None if p_dl is None or p_lg is None else (p_dl + p_lg) / 2}[name]
 
 
-def load(arch, with_oos=True):
-    """Tensors for train / val / test / oos: (X, R or None, S, Y)."""
+def load(arch, with_oos=True, device=None):
+    """Tensors for train / val / test / oos: (X, R or None, S, Y), on `device` (default DEV)."""
+    device = device or DEV
     tr, va, te = (fe.load(config.SPLIT[k], config.SYMBOLS) for k in ("train", "val", "test"))
     cols = [c for c in fe.feature_names(tr) if c != "sym"]
     Xtr, m, s = matrix(tr, cols)
@@ -76,6 +80,7 @@ def load(arch, with_oos=True):
             D["oos"] = pack(fe.load(OOS_DAYS, config.SYMBOLS), "oos")
         except FileNotFoundError:
             pass
+    D = {k: tuple(None if t is None else t.to(device) for t in v) for k, v in D.items()}
     return D, len(cols), len(sidx)
 
 
@@ -83,19 +88,21 @@ def kd_target(arch, Y):
     var, teacher, alpha = best_variant(arch)
     if teacher is None:
         return F.one_hot(Y, 2).float(), var
-    p = torch.from_numpy(teacher_probs(teacher).astype(np.float32))
+    p = torch.from_numpy(teacher_probs(teacher).astype(np.float32)).to(Y.device)
     return alpha * F.one_hot(Y, 2).float() + (1 - alpha) * torch.stack([1 - p, p], 1), var
 
 
-def make(arch, n_feat, n_sym, widths=None):
+def make(arch, n_feat, n_sym, widths=None, device=None):
     from models.mlp import MLP
     from models.students import RawConv
     if arch == "mlp":
-        return MLP(n_feat, list(widths or (64, 32)), n_sym, n_out=2)
-    if widths is None:
-        return RawConv(n_feat, n_sym)
-    ch, h1, h2 = widths
-    return RawConv(n_feat, n_sym, ch=ch, hidden=(h1, h2))
+        m = MLP(n_feat, list(widths or (64, 32)), n_sym, n_out=2)
+    elif widths is None:
+        m = RawConv(n_feat, n_sym)
+    else:
+        ch, h1, h2 = widths
+        m = RawConv(n_feat, n_sym, ch=ch, hidden=(h1, h2))
+    return m.to(device or DEV)
 
 
 def fwd(model, arch, X, R, S):
@@ -128,7 +135,7 @@ def train(model, arch, D, tgt, masks=None, epochs=20, lr=1e-3, bs=4096, patience
     best, best_state, bad, early = np.inf, None, 0, None
     for ep in range(epochs):
         model.train()
-        perm = torch.randperm(len(Y))
+        perm = torch.randperm(len(Y), device=Y.device)
         for i in range(0, len(perm), bs):
             idx = perm[i:i + bs]
             opt.zero_grad()
@@ -157,13 +164,13 @@ def probs(model, arch, split, bs=200_000):
     X, R, S, _ = split
     out = [torch.softmax(fwd(model, arch, X[i:i + bs], None if R is None else R[i:i + bs], S[i:i + bs]), 1)[:, 1]
            for i in range(0, len(X), bs)]
-    return torch.cat(out).numpy()
+    return torch.cat(out).cpu().numpy()
 
 
 @torch.no_grad()
 def val_loss(model, arch, split):
     p = probs(model, arch, split).clip(1e-7, 1 - 1e-7)
-    y = split[3].numpy()
+    y = split[3].cpu().numpy()
     return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
 
 
@@ -172,7 +179,7 @@ def scores(model, arch, D):
     r = {}
     for k in ("val", "test", "oos"):
         if k in D:
-            p, y = probs(model, arch, D[k]), D[k][3].numpy()
+            p, y = probs(model, arch, D[k]), D[k][3].cpu().numpy()
             r[k] = dict(acc=float(((p > 0.5) == y).mean()), auc=float(roc_auc_score(y, p)))
     r["val_loss"] = val_loss(model, arch, D["val"])
     return r

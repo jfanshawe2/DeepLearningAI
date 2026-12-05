@@ -6,7 +6,8 @@
 // Blob: int32 header[12] = {arch (0 mlp, 1 raw_conv), quant (0 float, 1 int8), n_feat, emb, n_sym, K, C,
 //       ch1, ch2, h1, h2, n_out}, then float emb[n_sym*emb], then layers in order (conv1, conv2 if raw_conv;
 //       lin1, lin2, lin3). Float layer: w[out*in] (conv: [out][in_ch][3]), b[out].
-//       Int8 layer: float s_in, int8 w[out*in], float s_w[out], float b[out]; inputs are quantised with s_in
+//       Int8 layer: float s_in (mode 1) or float s[in] (mode 2, first layers), int8 w[out*in], float s_w[out],
+//       float b[out]; inputs are quantised with s_in
 //       (symmetric, clamp to [-127, 127]), int32 accumulation, y = acc * s_in * s_w[o] + b[o].
 // Inputs: float rows of {feat[n_feat], raw[K*C] (raw_conv only, [t][c]), sym}. Outputs: float P(up) per row.
 // Prints p50 / p99 / mean per-call latency in ns over n_timed blocks of 64 consecutive single-row calls.
@@ -21,7 +22,9 @@
 // n = in * k logical inputs per output; np = n rounded up to 16 (int8 rows are zero-padded for sdot).
 // Conv weights are reordered at load time to [out][k][in] so each output position is ONE contiguous dot
 // product over the time-major input window x[t..t+2][*].
-typedef struct { int in, out, k, n, np; float s_in; float *w; int8_t *qw; float *sw; float *b; } Layer;
+// pc = per-input-channel activation scales (quant mode 2, first layers only): x_q[j] = round(x[j] / s_j), the
+// scales folded into the int8 weights at export, so y = acc * s_w[o] + b (SmoothQuant-style, no runtime cost).
+typedef struct { int in, out, k, n, np, pc; float s_in; float *inv; float *w; int8_t *qw; float *sw; float *b; } Layer;
 static int H[12];
 static float *EMB;
 static Layer L[5];
@@ -29,11 +32,17 @@ static int nl;
 
 static void *rd(FILE *f, size_t n) { void *p = malloc(n); if (fread(p, 1, n, f) != n) { fprintf(stderr, "short blob\n"); exit(1); } return p; }
 
-static void load_layer(FILE *f, Layer *l, int in, int out, int k, int quant) {
-    l->in = in; l->out = out; l->k = k; l->n = in * k; l->np = (in * k + 15) / 16 * 16;
+static void load_layer(FILE *f, Layer *l, int in, int out, int k, int quant, int pc) {
+    l->in = in; l->out = out; l->k = k; l->n = in * k; l->np = (in * k + 15) / 16 * 16; l->pc = pc;
     size_t nw = (size_t)out * in * k;
     if (quant) {
-        fread(&l->s_in, 4, 1, f);
+        if (pc) {
+            float *s = rd(f, 4 * in);
+            l->inv = malloc(4 * in);
+            for (int i = 0; i < in; i++) l->inv[i] = 1.0f / s[i];
+            free(s);
+            l->s_in = 1.0f;
+        } else fread(&l->s_in, 4, 1, f);
         int8_t *raw = rd(f, nw);
         l->qw = calloc((size_t)out * l->np, 1);
         for (int o = 0; o < out; o++)
@@ -70,7 +79,8 @@ static inline int8_t q8(float x, float s) { float v = roundf(x / s); v = v > 127
 static void dense(const Layer *l, const float *x, float *y, int relu, int quant) {
     if (quant) {
         int8_t xq[512 + 16] = {0};
-        for (int i = 0; i < l->in; i++) xq[i] = q8(x[i], l->s_in);
+        if (l->pc) for (int i = 0; i < l->in; i++) xq[i] = q8(x[i] * l->inv[i], 1.0f);
+        else for (int i = 0; i < l->in; i++) xq[i] = q8(x[i], l->s_in);
         float s = l->s_in;
         for (int o = 0; o < l->out; o++) {
             float v = dot_s8(l->qw + (size_t)o * l->np, xq, l->np) * s * l->sw[o] + l->b[o];
@@ -89,7 +99,8 @@ static void conv(const Layer *l, const float *x, int T, float *y, int quant) {
     int To = T - 2;
     if (quant) {
         int8_t xq[16 * 64 + 64] = {0};          // slack: padded weights read past the window (times zero)
-        for (int i = 0; i < T * l->in; i++) xq[i] = q8(x[i], l->s_in);
+        if (l->pc) for (int i = 0; i < T * l->in; i++) xq[i] = q8(x[i] * l->inv[i % l->in], 1.0f);
+        else for (int i = 0; i < T * l->in; i++) xq[i] = q8(x[i], l->s_in);
         for (int t = 0; t < To; t++)
             for (int o = 0; o < l->out; o++) {
                 float v = dot_s8(l->qw + (size_t)o * l->np, xq + t * l->in, l->np) * l->s_in * l->sw[o] + l->b[o];
@@ -134,16 +145,18 @@ int main(int argc, char **argv) {
     fread(H, 4, 12, f);
     int arch = H[0], quant = H[1], nf = H[2], ne = H[3], ns = H[4], K = H[5], C = H[6], c1 = H[7], c2 = H[8],
         h1 = H[9], h2 = H[10], no = H[11];
+    int pc = quant == 2;                         // mode 2: per-input-channel scales on the first layers
+    H[1] = quant ? 1 : 0;                        // forward() only needs int8 vs float
     EMB = rd(f, 4 * ns * ne);
     int in1 = nf + ne;
     if (arch == 1) {
-        load_layer(f, &L[nl++], C, c1, 3, quant);
-        load_layer(f, &L[nl++], c1, c2, 3, quant);
+        load_layer(f, &L[nl++], C, c1, 3, quant, pc);
+        load_layer(f, &L[nl++], c1, c2, 3, quant, 0);
         in1 += c2 * (K - 4);
     }
-    load_layer(f, &L[nl++], in1, h1, 1, quant);
-    load_layer(f, &L[nl++], h1, h2, 1, quant);
-    load_layer(f, &L[nl++], h2, no, 1, quant);
+    load_layer(f, &L[nl++], in1, h1, 1, quant, pc);
+    load_layer(f, &L[nl++], h1, h2, 1, quant, 0);
+    load_layer(f, &L[nl++], h2, no, 1, quant, 0);
     fclose(f);
 
     int n = atoi(argv[3]), stride = nf + (arch == 1 ? K * C : 0) + 1;
