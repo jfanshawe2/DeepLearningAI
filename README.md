@@ -34,7 +34,7 @@ TODO: link to deployed demo and setup steps, if any.
 | `code/` | Re-implementation code, configs, and scripts |
 | `data/` | Datasets, or a README on how to obtain them |
 | `results/` | Generated figures, tables, and logs |
-| `poster/` | Poster PDF (`poster_v2.pdf`, 36 × 24 in; `poster_v1.pdf` earlier draft), HTML sources and poster-sized figures (`figures/`, made with `POSTER=1`) |
+| `poster/` | Poster PDF (`poster_v3.pdf`, 36 × 24 in; v1 and v2 earlier drafts), HTML sources and poster-sized figures (`figures/`, made with `POSTER=1`) |
 | `report/` | PDF of the final two-page report |
 | `LICENSE` | MIT License |
 | `.gitignore` | Files ignored by Git |
@@ -144,7 +144,7 @@ gains at co-located speeds; a C implementation (all students need < 0.03 MFLOPs)
 mixing weights, raw-book inputs, pre-training on 16 other stocks + fine-tuning, and compression-aware retraining,
 with test and out-of-sample accuracy: [results/training_methods.md](results/training_methods.md).
 
-![Distillation and fine-tuning](results/training_methods.png)
+![DeepLOB baseline and distilled students](results/distillation.png)
 
 **Base PnL backtest (2026-12-05).** Market making 1 lot at the touch with fills from real displayed trades and a 1 s
 mark-out: the naive maker loses money; a random-side control recovers most of the gain from pulling quotes; near the

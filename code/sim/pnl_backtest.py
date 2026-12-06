@@ -233,7 +233,7 @@ def plot(res, models):
            "raw_conv": "tiny conv, distilled", "lgbm": "LightGBM", "deeplob": "DeepLOB"}
     import os
     poster = bool(os.environ.get("POSTER"))
-    fig, axes = plt.subplots(1, 2, figsize=(13, 3.05) if poster else (12, 4.4), dpi=200, sharey=False)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 2.85) if poster else (12, 4.4), dpi=200, sharey=False)
     for ax, q in zip(axes, ("front", "back")):
         for m in models:
             rr = sorted([r for r in res["oos"]["rows"] if r["model"] == m and r["queue"] == q and r["rebate_c"] == 0.0],

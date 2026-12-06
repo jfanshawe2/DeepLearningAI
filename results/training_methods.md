@@ -5,7 +5,10 @@
 pre-training + fine-tuning). Code: `code/models/distill.py`, `distill_raw.py`, `students.py`,
 `pretrain_deeplob.py`, `code/compress/`. Literature: `research/C_*.md`, `research/H3_*.md`.*
 
-![Training methods](training_methods.png)
+![DeepLOB baseline and distilled students](distillation.png)
+
+*DeepLOB on its own, then each student trained alone and distilled (`code/analysis/plot_distillation.py`). The full
+teacher x student grid, including the raw MLP and LightGBM-only teachers, is in `training_methods.png`.*
 
 ## Setup common to all
 

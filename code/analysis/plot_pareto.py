@@ -47,7 +47,7 @@ def main():
     for lab, *_ in pts:   # pruned tiny conv: label above-left, clear of the cluster
         if lab.startswith("Tiny conv pruned"):
             OFFSETS[lab] = ((8, 6), "left")
-    fig, ax = plt.subplots(figsize=(12, 2.95) if POSTER else (9.5, 5.2), dpi=200)
+    fig, ax = plt.subplots(figsize=(12, 2.7) if POSTER else (9.5, 5.2), dpi=200)
     for lab, x, y, c, m, ann in pts:
         ax.scatter(x, y, color=c, marker=m, s=110 if m == "*" else 60, edgecolor="white", linewidth=0.8, zorder=4)
         if ann:
