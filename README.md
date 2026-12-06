@@ -34,14 +34,14 @@ TODO: link to deployed demo and setup steps, if any.
 | `code/` | Re-implementation code, configs, and scripts |
 | `data/` | Datasets, or a README on how to obtain them |
 | `results/` | Generated figures, tables, and logs |
-| `poster/` | Poster PDF (`poster_v1.pdf`, 36 × 24 in), its HTML source and poster-sized figures (`figures/`, made with `POSTER=1`) |
+| `poster/` | Poster PDF (`poster_v2.pdf`, 36 × 24 in; `poster_v1.pdf` earlier draft), HTML sources and poster-sized figures (`figures/`, made with `POSTER=1`) |
 | `report/` | PDF of the final two-page report |
 | `LICENSE` | MIT License |
 | `.gitignore` | Files ignored by Git |
 | `code/data/` | ITCH download, parser, order-book rebuild, features (`download_itch.py`, `itch_parse.py`, `book.py`, `features.py`, `select_symbols.py`) |
 | `deeplob_reproduction/` | **DeepLOB reproduction on FI-2010** (paper Table II): model, training script, results, figure, own README |
 | `code/models/` | Baselines (`baselines.py`), MLPs (`mlp.py`), learning curve (`learning_curve.py`), batch-1 latency (`latency.py`), DeepLOB on Nasdaq (`train_deeplob_itch.py`), saved test predictions (`save_predictions.py`), distillation (`distill.py`), raw-window students (`students.py`, `distill_raw.py`) |
-| `code/sim/` | Latency-aware market-making simulator (`latency_sim.py`), deadline-aware cascade (`cascade.py`) |
+| `code/sim/` | Latency-aware simulator (`latency_sim.py`), deadline-aware cascade (`cascade.py`), market-making PnL backtest (`pnl_backtest.py`) |
 | `code/compress/` | Lottery-ticket pruning (`prune.py`), int8 PTQ/QAT (`quant.py`) |
 | `code/runtime/` | Plain-C batch-1 runtime for the students, float32 and NEON int8 (`student_bench.c`, `bench.py`) |
 | `demo/` | Live demo: offline replay of model decisions with a latency slider (`index.html`) |
@@ -139,6 +139,17 @@ well as the features lets it absorb DeepLOB's edge: a distilled 8.4k-parameter t
 accuracy, above both LightGBM (0.663) and DeepLOB (0.663), and the DeepLOB + LightGBM teacher, worst for the
 features-only student, becomes the best. In PyTorch its 22 us inference still costs more than the accuracy
 gains at co-located speeds; a C implementation (all students need < 0.03 MFLOPs) is the next step.
+
+**Distillation and fine-tuning: every method in one place (2026-12-05).** Three students x three teachers x two
+mixing weights, raw-book inputs, pre-training on 16 other stocks + fine-tuning, and compression-aware retraining,
+with test and out-of-sample accuracy: [results/training_methods.md](results/training_methods.md).
+
+![Distillation and fine-tuning](results/training_methods.png)
+
+**Base PnL backtest (2026-12-05).** Market making 1 lot at the touch with fills from real displayed trades and a 1 s
+mark-out: the naive maker loses money; a random-side control recovers most of the gain from pulling quotes; near the
+front of the queue the models add $7-13k/day over it and the fast students beat DeepLOB on all 4 untouched days; at
+the back of the queue no model beats random. Write-up: [results/pnl_results.md](results/pnl_results.md).
 
 **Optimisation, out-of-sample check and fine-tuning (2026-12-04/05).** Full write-up:
 [results/optimisation_results.md](results/optimisation_results.md).

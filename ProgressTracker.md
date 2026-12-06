@@ -62,3 +62,8 @@
   loss, C int8 0.23-0.73 us; per-channel (SmoothQuant-style) worse. C: cascades +4 ticks at best. D: pre-training
   on 16 stocks transfers (0.645 zero-shot) but fine-tuning is 0.2 pt below scratch. Out-of-sample days confirm
   the ranking. Demo now on real Dec 16 data. Write-up results/optimisation_results.md, figure results/pareto.png.
+
+05/12 (evening): training-methods write-up (results/training_methods.md + figure). Base PnL backtest
+  (code/sim/pnl_backtest.py): fills from real displayed executions (re-streamed 6 days to add displayed-only trade
+  counters), queue models, 1 s mark-out, random-side control. Naive maker loses; models add $7-13k/day over random
+  near the queue front, fast students beat DeepLOB on all 4 untouched days; nothing beats random at the back. Poster v2.

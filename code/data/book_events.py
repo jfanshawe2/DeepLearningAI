@@ -8,6 +8,8 @@ Output $HFT_DATA_DIR/book_events/<day>/<SYM>.parquet, regular session only:
     ap1..ap5, as1..as5       ask prices / sizes
     cum_buy, cum_sell        cumulative aggressor volume since the open (same signing as book.py)
     cum_trades, cum_events   cumulative trade count and order-event count since the open
+    cum_buy_disp, cum_sell_disp  as cum_buy / cum_sell but displayed executions only (E, printable C; no hidden P
+                             trades): the volume that can fill a displayed quote (used by code/sim/pnl_backtest.py)
 
 The cumulative columns let features take any trailing time window with a searchsorted lookup.
 
@@ -48,8 +50,8 @@ def build_events(ts, typ, oid, oid2, side, shares, price, printable, lo, ng, t_o
 
     out_ts = np.empty(n, np.int64)
     out_book = np.empty((n, 4 * NLEV), np.int32)
-    out_cum = np.empty((n, 4), np.int64)
-    cum = np.zeros(4, np.int64)  # buy, sell, trades, events
+    out_cum = np.empty((n, 6), np.int64)
+    cum = np.zeros(6, np.int64)  # buy, sell, trades, events, buy_disp, sell_disp (displayed executions only)
     prev = np.array([-9, -9, -9, -9], np.int64)
     k = 0
     next_slot = 0
@@ -80,8 +82,10 @@ def build_events(ts, typ, oid, oid2, side, shares, price, printable, lo, ng, t_o
                 if live and (tp == E or printable[e] == 1):
                     if o_side[s] == 1:
                         cum[1] += sh
+                        cum[5] += sh       # a resting displayed BUY order executed: aggressive sell at the bid
                     else:
                         cum[0] += sh
+                        cum[4] += sh       # a resting displayed SELL order executed: aggressive buy at the ask
                     cum[2] += 1
                 _remove(s, sh, o_side, o_px, o_sh, bid_lvl, ask_lvl, best, ng)
             elif tp == X:
@@ -146,7 +150,8 @@ def build_day(day, sym):
     names = ([f"bp{i}" for i in range(1, NLEV + 1)] + [f"bs{i}" for i in range(1, NLEV + 1)]
              + [f"ap{i}" for i in range(1, NLEV + 1)] + [f"as{i}" for i in range(1, NLEV + 1)])
     df = pl.DataFrame({"ts": ts, **{n: book[:, j] for j, n in enumerate(names)},
-                       **{n: cum[:, j] for j, n in enumerate(["cum_buy", "cum_sell", "cum_trades", "cum_events"])}})
+                       **{n: cum[:, j] for j, n in enumerate(["cum_buy", "cum_sell", "cum_trades", "cum_events",
+                                                                           "cum_buy_disp", "cum_sell_disp"])}})
     out = config.DATA_DIR / "book_events" / day
     out.mkdir(parents=True, exist_ok=True)
     df.write_parquet(out / f"{sym}.parquet")
