@@ -71,3 +71,8 @@
 07/12: seven distillation methods (code/models/distill_methods.py): teacher-labelled extra data best (Mini-DeepLOB
   0.6670 test / 0.6620 untouched), FitNets +0.12; temperature, logit matching, born-again, tree students no gain;
   latency-matched teacher +0.4 pt at 1 ms on untouched days. Students renamed Feature MLP / Mini-DeepLOB. Poster v4.
+
+07/12 (later): market-maker rules in the PnL backtest (spread filter, volatility pause, queue cap, confidence
+  threshold; --enhanced tunes on validation, --ablation adds them one at a time). 2-tick spread filter alone makes the
+  front-of-queue models profitable on untouched days (students/LightGBM +$4.9-8.0k/day, DeepLOB +$3.2k, random
+  -$2.6k); validation-tuned extra rules overfit. Profit concentrated on Jun 12; test day still negative.

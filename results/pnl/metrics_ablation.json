@@ -1,0 +1,2049 @@
+{
+ "stages": [
+  "base",
+  "+ 2-tick spread",
+  "+ volatility pause",
+  "+ queue cap 500",
+  "+ confidence 0.2"
+ ],
+ "test": {
+  "n_days": 1,
+  "rows": [
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "base",
+    "fills": 326921.0,
+    "pnl_usd_per_day": -80999.5,
+    "pnl_per_day": {
+     "2025-12-12": -80999.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.66536563879347,
+    "adverse_c_per_fill": 0.9131303892989437
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 56945.0,
+    "pnl_usd_per_day": -8620.5,
+    "pnl_per_day": {
+     "2025-12-12": -8620.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.2935815260338923,
+    "adverse_c_per_fill": 1.4449644393713232
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 30666.0,
+    "pnl_usd_per_day": -6168.5,
+    "pnl_per_day": {
+     "2025-12-12": -6168.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1463020935237722,
+    "adverse_c_per_fill": 1.3474532055044675
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 23892.0,
+    "pnl_usd_per_day": -5144.5,
+    "pnl_per_day": {
+     "2025-12-12": -5144.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1639460907416708,
+    "adverse_c_per_fill": 1.379269211451532
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 23892.0,
+    "pnl_usd_per_day": -5144.5,
+    "pnl_per_day": {
+     "2025-12-12": -5144.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1639460907416708,
+    "adverse_c_per_fill": 1.379269211451532
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "base",
+    "fills": 103989.0,
+    "pnl_usd_per_day": -29195.5,
+    "pnl_per_day": {
+     "2025-12-12": -29195.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.5947552144938407,
+    "adverse_c_per_fill": 0.8755108713421612
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 11781.0,
+    "pnl_usd_per_day": -817.5,
+    "pnl_per_day": {
+     "2025-12-12": -817.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1610219845513963,
+    "adverse_c_per_fill": 1.230413377472201
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 6262.0,
+    "pnl_usd_per_day": -1968.0,
+    "pnl_per_day": {
+     "2025-12-12": -1968.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1011657617374642,
+    "adverse_c_per_fill": 1.4154423506866816
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 6863.0,
+    "pnl_usd_per_day": -2128.0,
+    "pnl_per_day": {
+     "2025-12-12": -2128.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0947107678857642,
+    "adverse_c_per_fill": 1.4047792510563892
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 6863.0,
+    "pnl_usd_per_day": -2128.0,
+    "pnl_per_day": {
+     "2025-12-12": -2128.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0947107678857642,
+    "adverse_c_per_fill": 1.4047792510563892
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "base",
+    "fills": 82421.0,
+    "pnl_usd_per_day": -513.5,
+    "pnl_per_day": {
+     "2025-12-12": -513.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6929847975637277,
+    "adverse_c_per_fill": 0.6992150058844226
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 15081.0,
+    "pnl_usd_per_day": 5837.5,
+    "pnl_per_day": {
+     "2025-12-12": 5837.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.31771765798024,
+    "adverse_c_per_fill": 0.9306412041641801
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 6052.0,
+    "pnl_usd_per_day": 703.5,
+    "pnl_per_day": {
+     "2025-12-12": 703.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1200429610046265,
+    "adverse_c_per_fill": 1.0038003965631197
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 5023.0,
+    "pnl_usd_per_day": 300.0,
+    "pnl_per_day": {
+     "2025-12-12": 300.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1253235118455107,
+    "adverse_c_per_fill": 1.065598248058929
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 5023.0,
+    "pnl_usd_per_day": 300.0,
+    "pnl_per_day": {
+     "2025-12-12": 300.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1253235118455107,
+    "adverse_c_per_fill": 1.065598248058929
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "base",
+    "fills": 30385.0,
+    "pnl_usd_per_day": -3534.0,
+    "pnl_per_day": {
+     "2025-12-12": -3534.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6269540891887444,
+    "adverse_c_per_fill": 0.7432614777028139
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4189.0,
+    "pnl_usd_per_day": 1046.5,
+    "pnl_per_day": {
+     "2025-12-12": 1046.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1669849606111244,
+    "adverse_c_per_fill": 0.9171640009548818
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 1928.0,
+    "pnl_usd_per_day": -324.5,
+    "pnl_per_day": {
+     "2025-12-12": -324.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0863589211618256,
+    "adverse_c_per_fill": 1.254668049792531
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2010.0,
+    "pnl_usd_per_day": -280.0,
+    "pnl_per_day": {
+     "2025-12-12": -280.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0860696517412936,
+    "adverse_c_per_fill": 1.2253731343283583
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 2010.0,
+    "pnl_usd_per_day": -280.0,
+    "pnl_per_day": {
+     "2025-12-12": -280.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0860696517412936,
+    "adverse_c_per_fill": 1.2253731343283583
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "base",
+    "fills": 112872.0,
+    "pnl_usd_per_day": -23942.5,
+    "pnl_per_day": {
+     "2025-12-12": -23942.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6889441136862995,
+    "adverse_c_per_fill": 0.9010649230987313
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 23276.0,
+    "pnl_usd_per_day": -1020.5,
+    "pnl_per_day": {
+     "2025-12-12": -1020.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.3092670561952227,
+    "adverse_c_per_fill": 1.3531105000859254
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 11812.0,
+    "pnl_usd_per_day": -982.0,
+    "pnl_per_day": {
+     "2025-12-12": -982.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1715628174737556,
+    "adverse_c_per_fill": 1.2546986115814427
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 9424.0,
+    "pnl_usd_per_day": -762.0,
+    "pnl_per_day": {
+     "2025-12-12": -762.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1885611205432938,
+    "adverse_c_per_fill": 1.2694185059422751
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 14478.0,
+    "pnl_usd_per_day": -2925.5,
+    "pnl_per_day": {
+     "2025-12-12": -2925.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.179099323110927,
+    "adverse_c_per_fill": 1.3811645254869458
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "base",
+    "fills": 38106.0,
+    "pnl_usd_per_day": -11231.5,
+    "pnl_per_day": {
+     "2025-12-12": -11231.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.601899963260379,
+    "adverse_c_per_fill": 0.8966435731905736
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4851.0,
+    "pnl_usd_per_day": -892.5,
+    "pnl_per_day": {
+     "2025-12-12": -892.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1641929499072357,
+    "adverse_c_per_fill": 1.3481756338899196
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2501.0,
+    "pnl_usd_per_day": -984.5,
+    "pnl_per_day": {
+     "2025-12-12": -984.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1039584166333467,
+    "adverse_c_per_fill": 1.4976009596161535
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2756.0,
+    "pnl_usd_per_day": -1047.0,
+    "pnl_per_day": {
+     "2025-12-12": -1047.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.098512336719884,
+    "adverse_c_per_fill": 1.478410740203193
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 4210.0,
+    "pnl_usd_per_day": -1403.5,
+    "pnl_per_day": {
+     "2025-12-12": -1403.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0985748218527316,
+    "adverse_c_per_fill": 1.4319477434679335
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "base",
+    "fills": 103911.0,
+    "pnl_usd_per_day": -27145.5,
+    "pnl_per_day": {
+     "2025-12-12": -27145.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6869821289372636,
+    "adverse_c_per_fill": 0.9482201114415221
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 19594.0,
+    "pnl_usd_per_day": -4350.0,
+    "pnl_per_day": {
+     "2025-12-12": -4350.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.3351536184546289,
+    "adverse_c_per_fill": 1.557160355210779
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 9026.0,
+    "pnl_usd_per_day": -957.5,
+    "pnl_per_day": {
+     "2025-12-12": -957.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1396521161090183,
+    "adverse_c_per_fill": 1.2457345446487924
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 7064.0,
+    "pnl_usd_per_day": -1028.5,
+    "pnl_per_day": {
+     "2025-12-12": -1028.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1451019252548131,
+    "adverse_c_per_fill": 1.2906993204983013
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 15297.0,
+    "pnl_usd_per_day": -1919.5,
+    "pnl_per_day": {
+     "2025-12-12": -1919.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.161404196901353,
+    "adverse_c_per_fill": 1.2868863175786103
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "base",
+    "fills": 38597.0,
+    "pnl_usd_per_day": -12563.5,
+    "pnl_per_day": {
+     "2025-12-12": -12563.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.600577765111278,
+    "adverse_c_per_fill": 0.9260823380055445
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4660.0,
+    "pnl_usd_per_day": -807.0,
+    "pnl_per_day": {
+     "2025-12-12": -807.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1496781115879828,
+    "adverse_c_per_fill": 1.322854077253219
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2317.0,
+    "pnl_usd_per_day": -355.5,
+    "pnl_per_day": {
+     "2025-12-12": -355.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0902028485110056,
+    "adverse_c_per_fill": 1.2436340094950367
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2518.0,
+    "pnl_usd_per_day": -344.0,
+    "pnl_per_day": {
+     "2025-12-12": -344.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0859809372517872,
+    "adverse_c_per_fill": 1.222597299444003
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 4891.0,
+    "pnl_usd_per_day": -1390.5,
+    "pnl_per_day": {
+     "2025-12-12": -1390.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0904722960539768,
+    "adverse_c_per_fill": 1.3747699856879985
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "base",
+    "fills": 103391.0,
+    "pnl_usd_per_day": -23866.0,
+    "pnl_per_day": {
+     "2025-12-12": -23866.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6842375061659138,
+    "adverse_c_per_fill": 0.9150699770773084
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 19519.0,
+    "pnl_usd_per_day": -3002.0,
+    "pnl_per_day": {
+     "2025-12-12": -3002.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.3172549823249142,
+    "adverse_c_per_fill": 1.4710538449715662
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 9050.0,
+    "pnl_usd_per_day": -1398.5,
+    "pnl_per_day": {
+     "2025-12-12": -1398.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.14353591160221,
+    "adverse_c_per_fill": 1.2980662983425415
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 7087.0,
+    "pnl_usd_per_day": -1472.5,
+    "pnl_per_day": {
+     "2025-12-12": -1472.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.151262875687879,
+    "adverse_c_per_fill": 1.359037674615493
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 15562.0,
+    "pnl_usd_per_day": -2222.5,
+    "pnl_per_day": {
+     "2025-12-12": -2222.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1647281840380415,
+    "adverse_c_per_fill": 1.3075440174784732
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "base",
+    "fills": 38804.0,
+    "pnl_usd_per_day": -11997.0,
+    "pnl_per_day": {
+     "2025-12-12": -11997.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6012266776620967,
+    "adverse_c_per_fill": 0.9103958354808782
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4683.0,
+    "pnl_usd_per_day": -590.0,
+    "pnl_per_day": {
+     "2025-12-12": -590.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1535340593636558,
+    "adverse_c_per_fill": 1.2795216741405082
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2302.0,
+    "pnl_usd_per_day": -533.5,
+    "pnl_per_day": {
+     "2025-12-12": -533.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0890529973935708,
+    "adverse_c_per_fill": 1.3208079930495222
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2483.0,
+    "pnl_usd_per_day": -537.0,
+    "pnl_per_day": {
+     "2025-12-12": -537.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0861860652436568,
+    "adverse_c_per_fill": 1.302456705598067
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 4975.0,
+    "pnl_usd_per_day": -1146.0,
+    "pnl_per_day": {
+     "2025-12-12": -1146.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0912562814070352,
+    "adverse_c_per_fill": 1.321608040201005
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "base",
+    "fills": 104804.0,
+    "pnl_usd_per_day": -25362.5,
+    "pnl_per_day": {
+     "2025-12-12": -25362.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6817678714552879,
+    "adverse_c_per_fill": 0.9237672226250907
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 19717.0,
+    "pnl_usd_per_day": -3762.0,
+    "pnl_per_day": {
+     "2025-12-12": -3762.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.313916924481412,
+    "adverse_c_per_fill": 1.5047167418978546
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 9241.0,
+    "pnl_usd_per_day": -1478.0,
+    "pnl_per_day": {
+     "2025-12-12": -1478.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.140893842657721,
+    "adverse_c_per_fill": 1.3008332431555027
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 7206.0,
+    "pnl_usd_per_day": -1334.5,
+    "pnl_per_day": {
+     "2025-12-12": -1334.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1481404385234526,
+    "adverse_c_per_fill": 1.3333333333333333
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 15116.0,
+    "pnl_usd_per_day": -1814.5,
+    "pnl_per_day": {
+     "2025-12-12": -1814.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.157912146070389,
+    "adverse_c_per_fill": 1.2779505160095264
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "base",
+    "fills": 38664.0,
+    "pnl_usd_per_day": -11681.0,
+    "pnl_per_day": {
+     "2025-12-12": -11681.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6007785019656529,
+    "adverse_c_per_fill": 0.9028941651148356
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4675.0,
+    "pnl_usd_per_day": -955.0,
+    "pnl_per_day": {
+     "2025-12-12": -955.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.155614973262032,
+    "adverse_c_per_fill": 1.3598930481283422
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2303.0,
+    "pnl_usd_per_day": -542.5,
+    "pnl_per_day": {
+     "2025-12-12": -542.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0883630047763786,
+    "adverse_c_per_fill": 1.3239253148067738
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2481.0,
+    "pnl_usd_per_day": -541.0,
+    "pnl_per_day": {
+     "2025-12-12": -541.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0854494155582426,
+    "adverse_c_per_fill": 1.3035066505441355
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 4839.0,
+    "pnl_usd_per_day": -1108.0,
+    "pnl_per_day": {
+     "2025-12-12": -1108.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0905145691258524,
+    "adverse_c_per_fill": 1.3194874974168216
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "base",
+    "fills": 111362.0,
+    "pnl_usd_per_day": -23484.5,
+    "pnl_per_day": {
+     "2025-12-12": -23484.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6923142544135342,
+    "adverse_c_per_fill": 0.9031985776117527
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 22034.0,
+    "pnl_usd_per_day": -2665.0,
+    "pnl_per_day": {
+     "2025-12-12": -2665.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.3401107379504402,
+    "adverse_c_per_fill": 1.4610601797222473
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 10807.0,
+    "pnl_usd_per_day": -2323.5,
+    "pnl_per_day": {
+     "2025-12-12": -2323.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1663273804015915,
+    "adverse_c_per_fill": 1.3813269177385028
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 8498.0,
+    "pnl_usd_per_day": -2302.5,
+    "pnl_per_day": {
+     "2025-12-12": -2302.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1812191103789127,
+    "adverse_c_per_fill": 1.452165215344787
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 16282.0,
+    "pnl_usd_per_day": -3642.0,
+    "pnl_per_day": {
+     "2025-12-12": -3642.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1748249600786145,
+    "adverse_c_per_fill": 1.3985075543545018
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "base",
+    "fills": 38344.0,
+    "pnl_usd_per_day": -9111.5,
+    "pnl_per_day": {
+     "2025-12-12": -9111.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 0.6005111621114124,
+    "adverse_c_per_fill": 0.8381363446693094
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4658.0,
+    "pnl_usd_per_day": -116.5,
+    "pnl_per_day": {
+     "2025-12-12": -116.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.1629454701588664,
+    "adverse_c_per_fill": 1.187956204379562
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2347.0,
+    "pnl_usd_per_day": -833.5,
+    "pnl_per_day": {
+     "2025-12-12": -833.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0975713677034513,
+    "adverse_c_per_fill": 1.4527055815935237
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2545.0,
+    "pnl_usd_per_day": -1007.5,
+    "pnl_per_day": {
+     "2025-12-12": -1007.5
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.093909626719057,
+    "adverse_c_per_fill": 1.4897838899803537
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 4944.0,
+    "pnl_usd_per_day": -1447.0,
+    "pnl_per_day": {
+     "2025-12-12": -1447.0
+    },
+    "pnl_sd_across_days": null,
+    "spread_c_per_fill": 1.0921318770226538,
+    "adverse_c_per_fill": 1.384809870550162
+   }
+  ]
+ },
+ "oos": {
+  "n_days": 4,
+  "rows": [
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "base",
+    "fills": 261890.0,
+    "pnl_usd_per_day": -51996.125,
+    "pnl_per_day": {
+     "2025-12-16": -42382.0,
+     "2025-12-17": -63719.0,
+     "2025-12-18": -47349.5,
+     "2026-06-12": -54534.0
+    },
+    "pnl_sd_across_days": 9271.625732802564,
+    "spread_c_per_fill": 0.8167842414754286,
+    "adverse_c_per_fill": 1.0153260911069533
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 60857.75,
+    "pnl_usd_per_day": -8891.625,
+    "pnl_per_day": {
+     "2025-12-16": -6184.0,
+     "2025-12-17": -5514.5,
+     "2025-12-18": 3021.0,
+     "2026-06-12": -26889.0
+    },
+    "pnl_sd_across_days": 12708.951539335047,
+    "spread_c_per_fill": 1.7244948260492707,
+    "adverse_c_per_fill": 1.870599882512909
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 31127.25,
+    "pnl_usd_per_day": -5565.5,
+    "pnl_per_day": {
+     "2025-12-16": -6034.0,
+     "2025-12-17": -2974.0,
+     "2025-12-18": 410.0,
+     "2026-06-12": -13664.0
+    },
+    "pnl_sd_across_days": 6006.320754005733,
+    "spread_c_per_fill": 1.469632717313608,
+    "adverse_c_per_fill": 1.648431037113783
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 27918.25,
+    "pnl_usd_per_day": -5044.125,
+    "pnl_per_day": {
+     "2025-12-16": -4879.0,
+     "2025-12-17": -2297.0,
+     "2025-12-18": 393.5,
+     "2026-06-12": -13394.0
+    },
+    "pnl_sd_across_days": 5968.309090172303,
+    "spread_c_per_fill": 1.505363874884708,
+    "adverse_c_per_fill": 1.6860387022825571
+   },
+   {
+    "model": "none",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 27918.25,
+    "pnl_usd_per_day": -5044.125,
+    "pnl_per_day": {
+     "2025-12-16": -4879.0,
+     "2025-12-17": -2297.0,
+     "2025-12-18": 393.5,
+     "2026-06-12": -13394.0
+    },
+    "pnl_sd_across_days": 5968.309090172303,
+    "spread_c_per_fill": 1.505363874884708,
+    "adverse_c_per_fill": 1.6860387022825571
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "base",
+    "fills": 73918.75,
+    "pnl_usd_per_day": -11436.625,
+    "pnl_per_day": {
+     "2025-12-16": -12914.5,
+     "2025-12-17": -23193.5,
+     "2025-12-18": -22452.0,
+     "2026-06-12": 12813.5
+    },
+    "pnl_sd_across_days": 16830.67906322162,
+    "spread_c_per_fill": 0.707075336095375,
+    "adverse_c_per_fill": 0.8617941997125222
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 12636.25,
+    "pnl_usd_per_day": 3833.25,
+    "pnl_per_day": {
+     "2025-12-16": -1052.5,
+     "2025-12-17": 364.5,
+     "2025-12-18": 760.5,
+     "2026-06-12": 15260.5
+    },
+    "pnl_sd_across_days": 7657.819854022858,
+    "spread_c_per_fill": 1.6100504500939756,
+    "adverse_c_per_fill": 1.3066970026708873
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 6639.5,
+    "pnl_usd_per_day": 668.125,
+    "pnl_per_day": {
+     "2025-12-16": -698.0,
+     "2025-12-17": -487.5,
+     "2025-12-18": 203.5,
+     "2026-06-12": 3654.5
+    },
+    "pnl_sd_across_days": 2027.8131642650578,
+    "spread_c_per_fill": 1.484543263799985,
+    "adverse_c_per_fill": 1.383914451389412
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 6697.5,
+    "pnl_usd_per_day": 699.375,
+    "pnl_per_day": {
+     "2025-12-16": -707.0,
+     "2025-12-17": -400.5,
+     "2025-12-18": 159.0,
+     "2026-06-12": 3746.0
+    },
+    "pnl_sd_across_days": 2062.4859342954724,
+    "spread_c_per_fill": 1.4810936916759985,
+    "adverse_c_per_fill": 1.3766703994027623
+   },
+   {
+    "model": "none",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 6697.5,
+    "pnl_usd_per_day": 699.375,
+    "pnl_per_day": {
+     "2025-12-16": -707.0,
+     "2025-12-17": -400.5,
+     "2025-12-18": 159.0,
+     "2026-06-12": 3746.0
+    },
+    "pnl_sd_across_days": 2062.4859342954724,
+    "spread_c_per_fill": 1.4810936916759985,
+    "adverse_c_per_fill": 1.3766703994027623
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "base",
+    "fills": 71383.75,
+    "pnl_usd_per_day": 2329.625,
+    "pnl_per_day": {
+     "2025-12-16": -2928.0,
+     "2025-12-17": -6639.5,
+     "2025-12-18": 2282.5,
+     "2026-06-12": 16603.5
+    },
+    "pnl_sd_across_days": 10195.318405809272,
+    "spread_c_per_fill": 0.8671721505244541,
+    "adverse_c_per_fill": 0.8345369219185038
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 17387.75,
+    "pnl_usd_per_day": 5842.625,
+    "pnl_per_day": {
+     "2025-12-16": 1224.0,
+     "2025-12-17": -900.0,
+     "2025-12-18": 1949.5,
+     "2026-06-12": 21097.0
+    },
+    "pnl_sd_across_days": 10241.208712639018,
+    "spread_c_per_fill": 1.8209227760923639,
+    "adverse_c_per_fill": 1.4849031645842619
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 7488.75,
+    "pnl_usd_per_day": 1946.125,
+    "pnl_per_day": {
+     "2025-12-16": 143.0,
+     "2025-12-17": 52.5,
+     "2025-12-18": 602.0,
+     "2026-06-12": 6987.0
+    },
+    "pnl_sd_across_days": 3369.182303739786,
+    "spread_c_per_fill": 1.539809714571858,
+    "adverse_c_per_fill": 1.2799365715239526
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 6892.75,
+    "pnl_usd_per_day": 1893.0,
+    "pnl_per_day": {
+     "2025-12-16": 134.5,
+     "2025-12-17": 237.5,
+     "2025-12-18": 350.5,
+     "2026-06-12": 6849.5
+    },
+    "pnl_sd_across_days": 3305.5106010015056,
+    "spread_c_per_fill": 1.5720140727576077,
+    "adverse_c_per_fill": 1.2973776794457945
+   },
+   {
+    "model": "oracle",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 6892.75,
+    "pnl_usd_per_day": 1893.0,
+    "pnl_per_day": {
+     "2025-12-16": 134.5,
+     "2025-12-17": 237.5,
+     "2025-12-18": 350.5,
+     "2026-06-12": 6849.5
+    },
+    "pnl_sd_across_days": 3305.5106010015056,
+    "spread_c_per_fill": 1.5720140727576077,
+    "adverse_c_per_fill": 1.2973776794457945
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "base",
+    "fills": 21207.75,
+    "pnl_usd_per_day": 649.875,
+    "pnl_per_day": {
+     "2025-12-16": -1015.0,
+     "2025-12-17": -3161.0,
+     "2025-12-18": -3025.5,
+     "2026-06-12": 9801.0
+    },
+    "pnl_sd_across_days": 6179.159791522361,
+    "spread_c_per_fill": 0.7662352206151053,
+    "adverse_c_per_fill": 0.7355919416251134
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4232.75,
+    "pnl_usd_per_day": 2545.875,
+    "pnl_per_day": {
+     "2025-12-16": -144.5,
+     "2025-12-17": 720.5,
+     "2025-12-18": 538.0,
+     "2026-06-12": 9069.5
+    },
+    "pnl_sd_across_days": 4364.987846012098,
+    "spread_c_per_fill": 1.6797590219124683,
+    "adverse_c_per_fill": 1.0782883468194435
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2059.75,
+    "pnl_usd_per_day": 957.875,
+    "pnl_per_day": {
+     "2025-12-16": 68.5,
+     "2025-12-17": 37.0,
+     "2025-12-18": 179.5,
+     "2026-06-12": 3546.5
+    },
+    "pnl_sd_across_days": 1726.8319439076868,
+    "spread_c_per_fill": 1.5559533924019906,
+    "adverse_c_per_fill": 1.0909090909090908
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2052.0,
+    "pnl_usd_per_day": 956.25,
+    "pnl_per_day": {
+     "2025-12-16": 39.0,
+     "2025-12-17": 18.0,
+     "2025-12-18": 180.0,
+     "2026-06-12": 3588.0
+    },
+    "pnl_sd_across_days": 1755.9738750904012,
+    "spread_c_per_fill": 1.5574439571150098,
+    "adverse_c_per_fill": 1.0914351851851851
+   },
+   {
+    "model": "oracle",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 2052.0,
+    "pnl_usd_per_day": 956.25,
+    "pnl_per_day": {
+     "2025-12-16": 39.0,
+     "2025-12-17": 18.0,
+     "2025-12-18": 180.0,
+     "2026-06-12": 3588.0
+    },
+    "pnl_sd_across_days": 1755.9738750904012,
+    "spread_c_per_fill": 1.5574439571150098,
+    "adverse_c_per_fill": 1.0914351851851851
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "base",
+    "fills": 90801.25,
+    "pnl_usd_per_day": -15734.875,
+    "pnl_per_day": {
+     "2025-12-16": -10046.5,
+     "2025-12-17": -18649.5,
+     "2025-12-18": -15475.5,
+     "2026-06-12": -18768.0
+    },
+    "pnl_sd_across_days": 4087.3696385939943,
+    "spread_c_per_fill": 0.8676904227640038,
+    "adverse_c_per_fill": 1.0409796120648118
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 23948.5,
+    "pnl_usd_per_day": -2572.875,
+    "pnl_per_day": {
+     "2025-12-16": -101.0,
+     "2025-12-17": -2236.5,
+     "2025-12-18": 1226.0,
+     "2026-06-12": -9180.0
+    },
+    "pnl_sd_across_days": 4629.93398756037,
+    "spread_c_per_fill": 1.7934160803390609,
+    "adverse_c_per_fill": 1.9008497400672275
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 11659.75,
+    "pnl_usd_per_day": -1225.25,
+    "pnl_per_day": {
+     "2025-12-16": -1828.5,
+     "2025-12-17": -962.5,
+     "2025-12-18": 261.5,
+     "2026-06-12": -2371.5
+    },
+    "pnl_sd_across_days": 1148.515382279808,
+    "spread_c_per_fill": 1.5095842535217308,
+    "adverse_c_per_fill": 1.6146679817320269
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 10473.75,
+    "pnl_usd_per_day": -1084.875,
+    "pnl_per_day": {
+     "2025-12-16": -1551.5,
+     "2025-12-17": -682.5,
+     "2025-12-18": 158.5,
+     "2026-06-12": -2264.0
+    },
+    "pnl_sd_across_days": 1051.3422670567372,
+    "spread_c_per_fill": 1.5471774674782193,
+    "adverse_c_per_fill": 1.6507578469984485
+   },
+   {
+    "model": "random",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 16301.0,
+    "pnl_usd_per_day": -1925.875,
+    "pnl_per_day": {
+     "2025-12-16": -1790.5,
+     "2025-12-17": -1697.5,
+     "2025-12-18": 492.5,
+     "2026-06-12": -4708.0
+    },
+    "pnl_sd_across_days": 2133.7946392518656,
+    "spread_c_per_fill": 1.5389316606343169,
+    "adverse_c_per_fill": 1.657076252990614
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "base",
+    "fills": 26098.75,
+    "pnl_usd_per_day": -2247.125,
+    "pnl_per_day": {
+     "2025-12-16": -4067.5,
+     "2025-12-17": -6147.5,
+     "2025-12-18": -7181.0,
+     "2026-06-12": 8407.5
+    },
+    "pnl_sd_across_days": 7220.130347103622,
+    "spread_c_per_fill": 0.7265769433401983,
+    "adverse_c_per_fill": 0.812677810239954
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 4915.75,
+    "pnl_usd_per_day": 2270.125,
+    "pnl_per_day": {
+     "2025-12-16": -390.0,
+     "2025-12-17": 343.0,
+     "2025-12-18": 383.5,
+     "2026-06-12": 8744.0
+    },
+    "pnl_sd_across_days": 4330.530652144916,
+    "spread_c_per_fill": 1.626888063876316,
+    "adverse_c_per_fill": 1.1650816253877843
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2503.5,
+    "pnl_usd_per_day": 477.625,
+    "pnl_per_day": {
+     "2025-12-16": -422.5,
+     "2025-12-17": -192.5,
+     "2025-12-18": 127.5,
+     "2026-06-12": 2398.0
+    },
+    "pnl_sd_across_days": 1299.9641261075888,
+    "spread_c_per_fill": 1.5092869982025165,
+    "adverse_c_per_fill": 1.3185040942680248
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2520.25,
+    "pnl_usd_per_day": 498.125,
+    "pnl_per_day": {
+     "2025-12-16": -414.0,
+     "2025-12-17": -95.5,
+     "2025-12-18": 99.5,
+     "2026-06-12": 2402.5
+    },
+    "pnl_sd_across_days": 1287.1038144480292,
+    "spread_c_per_fill": 1.5061997817676818,
+    "adverse_c_per_fill": 1.3085507390139868
+   },
+   {
+    "model": "random",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 3918.5,
+    "pnl_usd_per_day": 607.5,
+    "pnl_per_day": {
+     "2025-12-16": -477.5,
+     "2025-12-17": -354.5,
+     "2025-12-18": 192.5,
+     "2026-06-12": 3069.5
+    },
+    "pnl_sd_across_days": 1666.9671062541497,
+    "spread_c_per_fill": 1.5058695929564885,
+    "adverse_c_per_fill": 1.3508357789970653
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "base",
+    "fills": 84307.5,
+    "pnl_usd_per_day": -5279.75,
+    "pnl_per_day": {
+     "2025-12-16": -7885.0,
+     "2025-12-17": -16597.0,
+     "2025-12-18": -9830.0,
+     "2026-06-12": 13193.0
+    },
+    "pnl_sd_across_days": 12868.757292372873,
+    "spread_c_per_fill": 0.8504462829522877,
+    "adverse_c_per_fill": 0.9130711976988999
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 20796.75,
+    "pnl_usd_per_day": 4917.875,
+    "pnl_per_day": {
+     "2025-12-16": 307.0,
+     "2025-12-17": -1715.5,
+     "2025-12-18": 2202.5,
+     "2026-06-12": 18877.5
+    },
+    "pnl_sd_across_days": 9442.920164290636,
+    "spread_c_per_fill": 1.7870280212052363,
+    "adverse_c_per_fill": 1.5505547741834662
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 9736.25,
+    "pnl_usd_per_day": 1216.5,
+    "pnl_per_day": {
+     "2025-12-16": -1441.5,
+     "2025-12-17": -758.0,
+     "2025-12-18": 374.0,
+     "2026-06-12": 6691.5
+    },
+    "pnl_sd_across_days": 3725.991836634464,
+    "spread_c_per_fill": 1.5134420336371806,
+    "adverse_c_per_fill": 1.3884965977660804
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 8712.75,
+    "pnl_usd_per_day": 1401.0,
+    "pnl_per_day": {
+     "2025-12-16": -1358.0,
+     "2025-12-17": -314.5,
+     "2025-12-18": 487.5,
+     "2026-06-12": 6789.0
+    },
+    "pnl_sd_across_days": 3670.6061034475856,
+    "spread_c_per_fill": 1.5538721987891309,
+    "adverse_c_per_fill": 1.3930733694872457
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 18440.75,
+    "pnl_usd_per_day": -1381.125,
+    "pnl_per_day": {
+     "2025-12-16": -3262.0,
+     "2025-12-17": -1373.5,
+     "2025-12-18": 397.5,
+     "2026-06-12": -1286.5
+    },
+    "pnl_sd_across_days": 1495.5723193814467,
+    "spread_c_per_fill": 1.5270664154115208,
+    "adverse_c_per_fill": 1.6019616881092147
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "base",
+    "fills": 27150.0,
+    "pnl_usd_per_day": -2091.375,
+    "pnl_per_day": {
+     "2025-12-16": -3794.5,
+     "2025-12-17": -6975.0,
+     "2025-12-18": -7560.0,
+     "2026-06-12": 9964.0
+    },
+    "pnl_sd_across_days": 8205.45253043162,
+    "spread_c_per_fill": 0.7358379373848987,
+    "adverse_c_per_fill": 0.8128683241252302
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 5310.0,
+    "pnl_usd_per_day": 2694.5,
+    "pnl_per_day": {
+     "2025-12-16": -184.0,
+     "2025-12-17": 451.0,
+     "2025-12-18": 500.5,
+     "2026-06-12": 10010.5
+    },
+    "pnl_sd_across_days": 4887.280992535625,
+    "spread_c_per_fill": 1.6068502824858757,
+    "adverse_c_per_fill": 1.0994114877589454
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2665.0,
+    "pnl_usd_per_day": 776.875,
+    "pnl_per_day": {
+     "2025-12-16": -187.0,
+     "2025-12-17": -206.0,
+     "2025-12-18": 137.5,
+     "2026-06-12": 3363.0
+    },
+    "pnl_sd_across_days": 1731.2751743055367,
+    "spread_c_per_fill": 1.4825046904315198,
+    "adverse_c_per_fill": 1.1909943714821765
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2675.25,
+    "pnl_usd_per_day": 804.125,
+    "pnl_per_day": {
+     "2025-12-16": -178.0,
+     "2025-12-17": -161.0,
+     "2025-12-18": 130.5,
+     "2026-06-12": 3425.0
+    },
+    "pnl_sd_across_days": 1752.9776750337314,
+    "spread_c_per_fill": 1.4813101579291654,
+    "adverse_c_per_fill": 1.1807307728249696
+   },
+   {
+    "model": "mlp_kd",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 5136.0,
+    "pnl_usd_per_day": 791.5,
+    "pnl_per_day": {
+     "2025-12-16": -489.5,
+     "2025-12-17": -480.0,
+     "2025-12-18": 226.5,
+     "2026-06-12": 3909.0
+    },
+    "pnl_sd_across_days": 2105.2081844796253,
+    "spread_c_per_fill": 1.479044976635514,
+    "adverse_c_per_fill": 1.3249367211838006
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "base",
+    "fills": 84482.5,
+    "pnl_usd_per_day": -4899.0,
+    "pnl_per_day": {
+     "2025-12-16": -6850.5,
+     "2025-12-17": -19350.0,
+     "2025-12-18": -9423.5,
+     "2026-06-12": 16028.0
+    },
+    "pnl_sd_across_days": 14956.04874847186,
+    "spread_c_per_fill": 0.8469120823839257,
+    "adverse_c_per_fill": 0.9049004231645608
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 20822.25,
+    "pnl_usd_per_day": 5693.625,
+    "pnl_per_day": {
+     "2025-12-16": 2189.5,
+     "2025-12-17": -3099.0,
+     "2025-12-18": 2462.5,
+     "2026-06-12": 21221.5
+    },
+    "pnl_sd_across_days": 10663.711317477608,
+    "spread_c_per_fill": 1.7731213005318829,
+    "adverse_c_per_fill": 1.4996818307339506
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 9771.0,
+    "pnl_usd_per_day": 1603.125,
+    "pnl_per_day": {
+     "2025-12-16": -435.5,
+     "2025-12-17": -443.5,
+     "2025-12-18": 670.0,
+     "2026-06-12": 6621.5
+    },
+    "pnl_sd_across_days": 3386.220887041088,
+    "spread_c_per_fill": 1.5077525330058337,
+    "adverse_c_per_fill": 1.3436828369665337
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 8731.5,
+    "pnl_usd_per_day": 1708.5,
+    "pnl_per_day": {
+     "2025-12-16": -429.5,
+     "2025-12-17": -160.5,
+     "2025-12-18": 674.0,
+     "2026-06-12": 6750.0
+    },
+    "pnl_sd_across_days": 3393.676349722623,
+    "spread_c_per_fill": 1.547586325373647,
+    "adverse_c_per_fill": 1.3519154784401306
+   },
+   {
+    "model": "raw_conv",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 19171.0,
+    "pnl_usd_per_day": -1695.875,
+    "pnl_per_day": {
+     "2025-12-16": -3083.5,
+     "2025-12-17": -1351.5,
+     "2025-12-18": 295.0,
+     "2026-06-12": -2643.5
+    },
+    "pnl_sd_across_days": 1517.198480478631,
+    "spread_c_per_fill": 1.5416123311251368,
+    "adverse_c_per_fill": 1.6300727661572165
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "base",
+    "fills": 27581.75,
+    "pnl_usd_per_day": -2290.875,
+    "pnl_per_day": {
+     "2025-12-16": -3734.0,
+     "2025-12-17": -7753.0,
+     "2025-12-18": -7381.0,
+     "2026-06-12": 9704.5
+    },
+    "pnl_sd_across_days": 8199.914901743392,
+    "spread_c_per_fill": 0.7339726449554507,
+    "adverse_c_per_fill": 0.8170302827050495
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 5349.75,
+    "pnl_usd_per_day": 2586.0,
+    "pnl_per_day": {
+     "2025-12-16": 136.0,
+     "2025-12-17": 67.0,
+     "2025-12-18": 449.5,
+     "2026-06-12": 9691.5
+    },
+    "pnl_sd_across_days": 4739.923469846322,
+    "spread_c_per_fill": 1.6061498200850508,
+    "adverse_c_per_fill": 1.1227627459227068
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2713.75,
+    "pnl_usd_per_day": 906.875,
+    "pnl_per_day": {
+     "2025-12-16": 68.5,
+     "2025-12-17": -213.0,
+     "2025-12-18": 131.0,
+     "2026-06-12": 3641.0
+    },
+    "pnl_sd_across_days": 1828.8807312579643,
+    "spread_c_per_fill": 1.4879778903731,
+    "adverse_c_per_fill": 1.1538000921234455
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2716.5,
+    "pnl_usd_per_day": 920.375,
+    "pnl_per_day": {
+     "2025-12-16": 62.5,
+     "2025-12-17": -193.5,
+     "2025-12-18": 115.5,
+     "2026-06-12": 3697.0
+    },
+    "pnl_sd_across_days": 1855.9936411080005,
+    "spread_c_per_fill": 1.4869777286950119,
+    "adverse_c_per_fill": 1.1481685993005706
+   },
+   {
+    "model": "raw_conv",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 5284.25,
+    "pnl_usd_per_day": 912.125,
+    "pnl_per_day": {
+     "2025-12-16": -514.5,
+     "2025-12-17": -400.0,
+     "2025-12-18": 230.0,
+     "2026-06-12": 4333.0
+    },
+    "pnl_sd_across_days": 2303.953933820437,
+    "spread_c_per_fill": 1.4876046742678715,
+    "adverse_c_per_fill": 1.3149926668874485
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "base",
+    "fills": 85293.75,
+    "pnl_usd_per_day": -2691.125,
+    "pnl_per_day": {
+     "2025-12-16": -8212.5,
+     "2025-12-17": -20482.0,
+     "2025-12-18": -10718.0,
+     "2026-06-12": 28648.0
+    },
+    "pnl_sd_across_days": 21552.821108364602,
+    "spread_c_per_fill": 0.8431889792628416,
+    "adverse_c_per_fill": 0.8747402359492928
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 20855.5,
+    "pnl_usd_per_day": 8038.625,
+    "pnl_per_day": {
+     "2025-12-16": 697.0,
+     "2025-12-17": -3466.5,
+     "2025-12-18": 2394.0,
+     "2026-06-12": 32530.0
+    },
+    "pnl_sd_across_days": 16512.183377610403,
+    "spread_c_per_fill": 1.7708158519335426,
+    "adverse_c_per_fill": 1.3853719642300593
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 9794.75,
+    "pnl_usd_per_day": 1336.75,
+    "pnl_per_day": {
+     "2025-12-16": -1370.0,
+     "2025-12-17": -1046.5,
+     "2025-12-18": 602.0,
+     "2026-06-12": 7161.5
+    },
+    "pnl_sd_across_days": 3978.0207075881344,
+    "spread_c_per_fill": 1.5138849894075908,
+    "adverse_c_per_fill": 1.3774088159473188
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 8762.0,
+    "pnl_usd_per_day": 1544.375,
+    "pnl_per_day": {
+     "2025-12-16": -1249.5,
+     "2025-12-17": -462.0,
+     "2025-12-18": 583.0,
+     "2026-06-12": 7306.0
+    },
+    "pnl_sd_across_days": 3913.7297934110543,
+    "spread_c_per_fill": 1.5545822871490527,
+    "adverse_c_per_fill": 1.3783240127824699
+   },
+   {
+    "model": "lgbm",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 18155.25,
+    "pnl_usd_per_day": -1168.125,
+    "pnl_per_day": {
+     "2025-12-16": -3196.5,
+     "2025-12-17": -1231.0,
+     "2025-12-18": 470.5,
+     "2026-06-12": -715.5
+    },
+    "pnl_sd_across_days": 1528.4218099617221,
+    "spread_c_per_fill": 1.5289034852177745,
+    "adverse_c_per_fill": 1.5932443783478607
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "base",
+    "fills": 27320.5,
+    "pnl_usd_per_day": -2043.125,
+    "pnl_per_day": {
+     "2025-12-16": -4026.5,
+     "2025-12-17": -7959.0,
+     "2025-12-18": -8017.0,
+     "2026-06-12": 11830.0
+    },
+    "pnl_sd_across_days": 9435.432037228962,
+    "spread_c_per_fill": 0.7350478578356912,
+    "adverse_c_per_fill": 0.809831445251734
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 5294.25,
+    "pnl_usd_per_day": 3028.125,
+    "pnl_per_day": {
+     "2025-12-16": -180.5,
+     "2025-12-17": 115.0,
+     "2025-12-18": 376.5,
+     "2026-06-12": 11801.5
+    },
+    "pnl_sd_across_days": 5853.340803549713,
+    "spread_c_per_fill": 1.6154318364263116,
+    "adverse_c_per_fill": 1.0434669688813336
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2639.0,
+    "pnl_usd_per_day": 878.75,
+    "pnl_per_day": {
+     "2025-12-16": -151.0,
+     "2025-12-17": -149.0,
+     "2025-12-18": 95.0,
+     "2026-06-12": 3720.0
+    },
+    "pnl_sd_across_days": 1897.6846199162458,
+    "spread_c_per_fill": 1.4895320197044335,
+    "adverse_c_per_fill": 1.1565460401667298
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2648.5,
+    "pnl_usd_per_day": 908.75,
+    "pnl_per_day": {
+     "2025-12-16": -152.0,
+     "2025-12-17": -110.5,
+     "2025-12-18": 86.5,
+     "2026-06-12": 3811.0
+    },
+    "pnl_sd_across_days": 1937.628382843315,
+    "spread_c_per_fill": 1.488012082310742,
+    "adverse_c_per_fill": 1.1448933358504814
+   },
+   {
+    "model": "lgbm",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 5045.5,
+    "pnl_usd_per_day": 829.625,
+    "pnl_per_day": {
+     "2025-12-16": -491.0,
+     "2025-12-17": -333.0,
+     "2025-12-18": 175.5,
+     "2026-06-12": 3967.0
+    },
+    "pnl_sd_across_days": 2110.8251694144005,
+    "spread_c_per_fill": 1.4800317114260233,
+    "adverse_c_per_fill": 1.3156030125854723
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "base",
+    "fills": 91046.75,
+    "pnl_usd_per_day": -9168.0,
+    "pnl_per_day": {
+     "2025-12-16": -9795.0,
+     "2025-12-17": -21055.5,
+     "2025-12-18": -12836.5,
+     "2026-06-12": 7015.0
+    },
+    "pnl_sd_across_days": 11790.57768587556,
+    "spread_c_per_fill": 0.8577804809067869,
+    "adverse_c_per_fill": 0.958476002712892
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ 2-tick spread",
+    "fills": 23265.25,
+    "pnl_usd_per_day": 3201.75,
+    "pnl_per_day": {
+     "2025-12-16": 530.5,
+     "2025-12-17": -2802.5,
+     "2025-12-18": 2164.5,
+     "2026-06-12": 12914.5
+    },
+    "pnl_sd_across_days": 6797.058058454408,
+    "spread_c_per_fill": 1.7836150481941953,
+    "adverse_c_per_fill": 1.6459956372701776
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ volatility pause",
+    "fills": 11214.5,
+    "pnl_usd_per_day": 72.75,
+    "pnl_per_day": {
+     "2025-12-16": -690.5,
+     "2025-12-17": -1328.5,
+     "2025-12-18": 200.5,
+     "2026-06-12": 2109.5
+    },
+    "pnl_sd_across_days": 1495.6294940035561,
+    "spread_c_per_fill": 1.5071001827990549,
+    "adverse_c_per_fill": 1.5006130456105935
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ queue cap 500",
+    "fills": 9978.0,
+    "pnl_usd_per_day": 277.125,
+    "pnl_per_day": {
+     "2025-12-16": -528.5,
+     "2025-12-17": -741.0,
+     "2025-12-18": 188.0,
+     "2026-06-12": 2190.0
+    },
+    "pnl_sd_across_days": 1335.7450090367797,
+    "spread_c_per_fill": 1.5480807777109642,
+    "adverse_c_per_fill": 1.5203071757867308
+   },
+   {
+    "model": "deeplob",
+    "queue": "front",
+    "stage": "+ confidence 0.2",
+    "fills": 20273.5,
+    "pnl_usd_per_day": -1941.375,
+    "pnl_per_day": {
+     "2025-12-16": -2259.5,
+     "2025-12-17": -1116.0,
+     "2025-12-18": 272.5,
+     "2026-06-12": -4662.5
+    },
+    "pnl_sd_across_days": 2088.716606555327,
+    "spread_c_per_fill": 1.5366611586553875,
+    "adverse_c_per_fill": 1.6324204010161047
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "base",
+    "fills": 27421.5,
+    "pnl_usd_per_day": -2241.875,
+    "pnl_per_day": {
+     "2025-12-16": -3992.5,
+     "2025-12-17": -7574.5,
+     "2025-12-18": -8358.0,
+     "2026-06-12": 10957.5
+    },
+    "pnl_sd_across_days": 9002.445273137368,
+    "spread_c_per_fill": 0.7299108363875062,
+    "adverse_c_per_fill": 0.8116669401746804
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ 2-tick spread",
+    "fills": 5209.75,
+    "pnl_usd_per_day": 2769.875,
+    "pnl_per_day": {
+     "2025-12-16": 197.5,
+     "2025-12-17": 40.5,
+     "2025-12-18": 134.5,
+     "2026-06-12": 10707.0
+    },
+    "pnl_sd_across_days": 5291.809888481759,
+    "spread_c_per_fill": 1.6170641585488748,
+    "adverse_c_per_fill": 1.085392773165699
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ volatility pause",
+    "fills": 2662.0,
+    "pnl_usd_per_day": 820.75,
+    "pnl_per_day": {
+     "2025-12-16": 19.5,
+     "2025-12-17": -290.0,
+     "2025-12-18": 99.5,
+     "2026-06-12": 3454.0
+    },
+    "pnl_sd_across_days": 1763.5167752722589,
+    "spread_c_per_fill": 1.4873215627347858,
+    "adverse_c_per_fill": 1.1790007513148009
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ queue cap 500",
+    "fills": 2668.75,
+    "pnl_usd_per_day": 828.125,
+    "pnl_per_day": {
+     "2025-12-16": -7.5,
+     "2025-12-17": -263.0,
+     "2025-12-18": 68.0,
+     "2026-06-12": 3515.0
+    },
+    "pnl_sd_across_days": 1796.8407634419548,
+    "spread_c_per_fill": 1.4850117096018736,
+    "adverse_c_per_fill": 1.1747072599531616
+   },
+   {
+    "model": "deeplob",
+    "queue": "back",
+    "stage": "+ confidence 0.2",
+    "fills": 5242.5,
+    "pnl_usd_per_day": 920.625,
+    "pnl_per_day": {
+     "2025-12-16": -363.0,
+     "2025-12-17": -111.5,
+     "2025-12-18": 121.0,
+     "2026-06-12": 4036.0
+    },
+    "pnl_sd_across_days": 2086.299490125998,
+    "spread_c_per_fill": 1.488960419647115,
+    "adverse_c_per_fill": 1.3133524082021937
+   }
+  ]
+ }
+}

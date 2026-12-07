@@ -60,3 +60,67 @@ Test day (Dec 12) results are in `pnl/metrics.json`; they show the same pattern 
 1 lot only, no inventory risk or limits, no market impact, cancellations ahead of us ignored, one-fill-per-update cap,
 a fixed 1 s mark-out, 4 out-of-sample days. It is a base test to compare models fairly under the same rules, not an
 estimate of achievable profit.
+
+# Adding basic market-maker rules (2026-12-07)
+
+Code: `pnl_backtest.py --enhanced` (rules tuned on validation) and `--ablation` (rules added one at a time with the
+same fixed values for every model, nothing tuned). Raw numbers: `pnl/metrics_enhanced.json`,
+`pnl/metrics_ablation.json`. Figures: `pnl/pnl_enhanced.png`, `pnl/pnl_ablation.png`.
+
+**Rules** (on top of the base strategy):
+- **Spread filter:** quote only when the spread is ≥ 2 ticks.
+- **Volatility pause:** stop quoting when the mid moved more than its training-day 75th/90th percentile in the last
+  100 ms.
+- **Queue cap:** don't join a level with more than N shares visible ahead.
+- **Confidence threshold:** pull a side only if |P(up) − 0.5| > θ.
+
+## Ablation: untouched days, 10 µs, no rebate, $ per day (rules cumulative, same for every model)
+
+| | base | + 2-tick spread | + vol. pause (q75) | + queue cap 500 | + θ = 0.2 |
+|---|---|---|---|---|---|
+| **Front:** no model | −51,996 | −8,892 | −5,566 | −5,044 | −5,044 |
+| random side | −15,735 | −2,573 | −1,225 | −1,085 | −1,926 |
+| Feature MLP | −5,280 | **+4,918** | +1,216 | +1,401 | −1,381 |
+| Mini-DeepLOB | −4,899 | **+5,694** | +1,603 | +1,708 | −1,696 |
+| LightGBM | −2,691 | **+8,039** | +1,337 | +1,544 | −1,168 |
+| DeepLOB | −9,168 | +3,202 | +73 | +277 | −1,941 |
+| perfect predictor | +2,330 | +5,843 | +1,946 | +1,893 | +1,893 |
+| **Back:** no model | −11,437 | **+3,833** | +668 | +699 | +699 |
+| random side | −2,247 | +2,270 | +478 | +498 | +608 |
+| Feature MLP / Mini-DeepLOB | −2,091 / −2,291 | +2,694 / +2,586 | +777 / +907 | +804 / +920 | +792 / +912 |
+| LightGBM / DeepLOB | −2,043 / −2,242 | +3,028 / +2,770 | +879 / +821 | +909 / +828 | +830 / +921 |
+
+Test day (Dec 12, a busier, trendier day): every strategy except the perfect predictor stays negative under every rule
+set. With the 2-tick filter, the models lose $0.6–4.4k per day against $8.6k for no model.
+
+## What it shows
+
+1. **One rule does almost all the work: quote only when the spread is ≥ 2 ticks.** At a 1-tick spread the half-spread
+   (0.5¢) is smaller than the typical 1 s adverse move, so every fill loses on average. At 2+ ticks the spread earned
+   (≈ 1.8¢/fill) covers it. With this rule alone, all four models are profitable on the untouched days in the
+   front-of-queue case.
+2. **With the spread filter, the latency result still holds, now in profit.** Front of queue:
+   - The fast students and LightGBM make +$4.9–8.0k per day; DeepLOB, 1.8 ms late, makes +$3.2k.
+   - The random control loses −$2.6k and no model loses −$8.9k.
+   - The models' edge is lower adverse selection: 1.4–1.65¢ per fill against 1.9¢ for random.
+3. **At the back of the queue, the model is useless once the spread filter is on.** Quoting both sides with no
+   model (+$3.8k) beats every model (+$2.6–3.0k). Pulling a side gives up spread capture that, at the back, was
+   never adversely selected enough to justify pulling.
+4. **The other rules don't transfer from validation.** On the validation day the grid chose the volatility pause and
+   θ = 0.2 for most models, but out of sample both cut profit (fewer fills, mostly the good ones). The
+   validation-tuned "enhanced" strategy (`pnl_enhanced.png`) therefore does worse than the one-rule version: one
+   tuning day over 900 settings overfits. The 2-tick filter was chosen on validation for every model and does
+   transfer.
+5. **The profit is fragile.** Per day, the 2-tick front-of-queue results for the models are:
+   - Positive on Dec 16 and Dec 18 (Mini-DeepLOB loses $3.1k on Dec 17).
+   - Dominated by Jun 12 2026 (+$13–33k for the models, −$27k for no model).
+   - Negative on the test day.
+
+   This is a direction worth showing, not a profitable strategy.
+
+## Caveats
+
+The base caveats apply:
+- 1 lot, no inventory, cancellations ahead ignored, non-reactive replay.
+- Fill rates at 2-tick spreads are probably optimistic: wide spreads are when other makers improve the price, and the
+  replay does not let them do that in response to us.

@@ -28,6 +28,7 @@ Outputs: results/pnl/metrics.json, results/pnl/pnl.png
 """
 import json
 import sys
+import time
 from pathlib import Path
 
 import numba as nb
@@ -44,15 +45,21 @@ H_NS = 1_000_000_000                      # markout horizon: 1 s
 INFRA_MS = [0.001, 0.01, 0.1, 1.0, 10.0]
 THETAS = [0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.6]   # 0.6 = never pull (same as no model)
 REBATE_C = 0.20                           # maker rebate scenario, cents per share
+MOVE_NS = 100_000_000                     # volatility filter: absolute mid movement over the last 100 ms
+NO_Q = 10**12                             # queue filter off
+# enhanced-strategy grid, chosen on the validation day per model and queue assumption
+GRID = dict(theta=[0.0, 0.05, 0.1, 0.2], min_spread=[1, 2], volq=[None, 0.9, 0.75], qmax=[NO_Q, 2000, 500])
 
 
 @nb.njit(cache=True)
-def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, back, rebate):
+def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, back, rebate, quote_ok, qmax):
     """Returns n_buy, n_sell, pnl_cents, spread_cents, adverse_cents (per share, summed over fills).
     Queue model: we join a price level behind the visible size (qa = displayed size), except in front mode when the
     level is NEW at that moment (being fast buys the front: qa = 0). After a fill, or after pulling and re-quoting at
     the same price, we re-join at the back. Displayed executions at our price reduce the queue ahead of us; we fill
-    when they exceed it (cancellations ahead of us are ignored)."""
+    when they exceed it (cancellations ahead of us are ignored).
+    Strategy filters (all off in the base case): quote_ok[k] False pauses quoting (spread too narrow or market too
+    fast); a NEW queue position is only taken if the visible size at that price is <= qmax shares."""
     n = t.shape[0]
     m = dec_t.shape[0]
     j, d = 0, 0
@@ -70,7 +77,12 @@ def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, bac
         while j < m and dec_t[j] <= tk:
             d = dec_v[j]
             j += 1
-        ask_on, bid_on = d != 1, d != -1
+        ok = quote_ok[k - 1]
+        ask_on, bid_on = d != 1 and ok, d != -1 and ok
+        if ask_on and my_a != a and asz[k - 1] > qmax:
+            ask_on = False
+        if bid_on and my_b != b and bsz[k - 1] > qmax:
+            bid_on = False
         if ask_on:
             if my_a != a:
                 qa = 0 if (not back and new_a) else asz[k - 1]
@@ -113,7 +125,9 @@ def book(day, sym):
     bid, ask = b["bp1"].to_numpy().astype(np.int64), b["ap1"].to_numpy().astype(np.int64)
     mid = 0.5 * (bid + ask)
     idx = np.minimum(np.searchsorted(t, t + H_NS, side="right") - 1, len(t) - 1)
-    return dict(t=t, bid=bid, ask=ask, bsz=b["bs1"].to_numpy().astype(np.int64), asz=b["as1"].to_numpy().astype(np.int64),
+    cm = np.r_[0.0, np.cumsum(np.abs(np.diff(mid)))]
+    back_i = np.searchsorted(t, t - MOVE_NS, side="left")
+    return dict(t=t, bid=bid, ask=ask, move=cm - cm[back_i], bsz=b["bs1"].to_numpy().astype(np.int64), asz=b["as1"].to_numpy().astype(np.int64),
                 cumb=b["cum_buy_disp"].to_numpy().astype(np.int64), cums=b["cum_sell_disp"].to_numpy().astype(np.int64),
                 mid_h=mid[idx])
 
@@ -150,9 +164,25 @@ def split_data(name):
     return rows, p
 
 
+def vol_thresholds():
+    """Volatility-filter thresholds per symbol: quantiles of 100 ms absolute movement on the last TRAINING day."""
+    out = {}
+    for sym in config.SYMBOLS:
+        b = pl.read_parquet(config.DATA_DIR / "book_events" / config.SPLIT["train"][-1] / f"{sym}.parquet",
+                            columns=["ts", "bp1", "ap1"])
+        t = b["ts"].to_numpy()
+        mid = 0.5 * (b["bp1"].to_numpy().astype(np.float64) + b["ap1"].to_numpy())
+        cm = np.r_[0.0, np.cumsum(np.abs(np.diff(mid)))]
+        mv = cm - cm[np.searchsorted(t, t - MOVE_NS, side="left")]
+        out[sym] = {q: float(np.quantile(mv, q)) for q in (0.9, 0.75)}
+    return out
+
+
 def run_split(name, models, lat, settings):
-    """settings: list of (model, theta, infra_ms, back, rebate). Returns {setting: summed results over stock-days}."""
+    """settings: list of (model, theta, infra_ms, back, rebate[, min_spread, volq, qmax]); missing filters = off.
+    Returns {setting: summed results over stock-days}."""
     rows, P = split_data(name)
+    thr = vol_thresholds()
     out, per_day = {}, {}
     for day in rows["day"].unique().sort().to_list():
         for sym in config.SYMBOLS:
@@ -161,8 +191,17 @@ def run_split(name, models, lat, settings):
             ts = rows["ts"].to_numpy()[mask]
             B = book(day, sym)
             t0, t1 = int(ts[0]), int(ts[-1])
+            ok_cache = {}
             for s in settings:
-                model, theta, infra, back, rebate = s
+                model, theta, infra, back, rebate = s[:5]
+                min_spread, volq, qmax = s[5:8] if len(s) == 8 else (1, None, NO_Q)
+                key = (min_spread, volq)
+                if key not in ok_cache:
+                    ok = (B["ask"] - B["bid"]) >= min_spread
+                    if volq is not None:
+                        ok &= B["move"] <= thr[sym][volq]
+                    ok_cache[key] = ok
+                quote_ok = ok_cache[key]
                 if model == "none":
                     dt_, dv = np.zeros(0, np.int64), np.zeros(0, np.int8)
                 else:
@@ -170,7 +209,7 @@ def run_split(name, models, lat, settings):
                     dv = np.where(p > 0.5 + theta, 1, np.where(p < 0.5 - theta, -1, 0)).astype(np.int8)
                     dt_ = ts + int(round((lat[model] + infra) * 1e6))
                 r = simulate(B["t"], B["bid"], B["ask"], B["bsz"], B["asz"], B["cumb"], B["cums"], B["mid_h"],
-                             dt_, dv, t0, t1, back, rebate)
+                             dt_, dv, t0, t1, back, rebate, quote_ok, qmax)
                 acc = out.setdefault(s, np.zeros(5))
                 acc += np.array(r, dtype=np.float64)
                 pd_ = per_day.setdefault(s, {})
@@ -216,6 +255,99 @@ def main():
                       flush=True)
     (OUT / "metrics.json").write_text(json.dumps(res, indent=1))
     plot(res, models)
+
+
+def main_enhanced():
+    """Base strategy + basic market-maker rules (confidence threshold, spread filter, volatility pause, queue filter),
+    chosen per model and queue assumption on the validation day; compared with the base case on the test and
+    untouched days."""
+    import itertools
+    OUT.mkdir(parents=True, exist_ok=True)
+    lat = latencies_ms()
+    models = ["none", "oracle", "random", "mlp_kd", "raw_conv", "lgbm", "deeplob"]
+    base = json.loads((OUT / "metrics.json").read_text())["theta"]
+    val_settings = []
+    for m in models:
+        thetas = [0.0] if m == "none" else GRID["theta"]
+        for back in (False, True):
+            for th, ms, vq, qm in itertools.product(thetas, GRID["min_spread"], GRID["volq"], GRID["qmax"]):
+                val_settings.append((m, th, 0.01, back, 0.0, ms, vq, qm))
+    log_ = lambda *a: print(time.strftime("%H:%M:%S"), *a, flush=True)  # noqa: E731
+    log_(f"validation grid: {len(val_settings)} settings")
+    val, _ = run_split("val", models, lat, val_settings)
+    chosen = {}
+    for m in models:
+        for back in (False, True):
+            cands = [s_ for s_ in val_settings if s_[0] == m and s_[3] == back]
+            best = max(cands, key=lambda s_: val[s_]["pnl_usd_per_day"])
+            chosen[(m, back)] = best
+            log_(f"  {m:8s} {'back ' if back else 'front'}: theta {best[1]}, min spread {best[5]}, vol pause {best[6]}, "
+                 f"max queue {best[7] if best[7] < NO_Q else 'any'} -> val ${val[best]['pnl_usd_per_day']:,.0f}/day")
+    settings = []
+    for m in models:
+        for back in (False, True):
+            b5 = (m, base[f"{m}/{'back' if back else 'front'}"])
+            c = chosen[(m, back)]
+            for infra in INFRA_MS:
+                for rb in (0.0, REBATE_C):
+                    settings.append(("base",) + (b5[0], b5[1], infra, back, rb, 1, None, NO_Q))
+                    settings.append(("enhanced",) + (m, c[1], infra, back, rb, c[5], c[6], c[7]))
+    res = {"grid": {k: [str(x) for x in v] for k, v in GRID.items()},
+           "chosen": {f"{m}/{'back' if b else 'front'}": dict(theta=c[1], min_spread=c[5], volq=c[6],
+                                                              qmax=None if c[7] >= NO_Q else c[7])
+                      for (m, b), c in chosen.items()}}
+    for split in ("test", "oos"):
+        uniq = sorted({s_[1:] for s_ in settings}, key=str)
+        r, n_days = run_split(split, models, lat, uniq)
+        res[split] = dict(n_days=n_days, rows=[dict(strategy=s_[0], model=s_[1], theta=s_[2], infra_ms=s_[3],
+                                                    queue="back" if s_[4] else "front", rebate_c=s_[5], min_spread=s_[6],
+                                                    volq=s_[7], qmax=None if s_[8] >= NO_Q else s_[8], **r[s_[1:]])
+                                               for s_ in settings])
+        for back in (False, True):
+            for rb in (0.0, REBATE_C):
+                cells = []
+                for m in models:
+                    rr = {x["strategy"]: x["pnl_usd_per_day"] for x in res[split]["rows"]
+                          if x["model"] == m and x["queue"] == ("back" if back else "front") and x["rebate_c"] == rb
+                          and x["infra_ms"] == 0.01}
+                    cells.append(f"{m} {rr['base']:7.0f}->{rr['enhanced']:7.0f}")
+                log_(f"{split:4s} {'back ' if back else 'front'} rebate {rb:.2f}c @10us base->enhanced $/day: " + " | ".join(cells))
+    (OUT / "metrics_enhanced.json").write_text(json.dumps(res, indent=1))
+    plot_enhanced(res, models)
+
+
+def plot_enhanced(res, models):
+    import os
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    poster = bool(os.environ.get("POSTER"))
+    lab = {"none": "no model", "oracle": "perfect\npredictor", "random": "random\nside", "mlp_kd": "feature\nMLP",
+           "raw_conv": "mini-\nDeepLOB", "lgbm": "LightGBM", "deeplob": "DeepLOB"}
+    fig, axes = plt.subplots(1, 2, figsize=(13, 3.0) if poster else (12, 4.2), dpi=200)
+    for ax, q in zip(axes, ("front", "back")):
+        x = np.arange(len(models))
+        for j, (st, col) in enumerate((("base", "#a3a29c"), ("enhanced", "#2a78d6"))):
+            v = [next(r["pnl_usd_per_day"] for r in res["oos"]["rows"] if r["strategy"] == st and r["model"] == m
+                      and r["queue"] == q and r["rebate_c"] == 0.0 and r["infra_ms"] == 0.01) for m in models]
+            ax.bar(x + (j - 0.5) * 0.38, v, 0.36, color=col, label=f"{st} strategy", zorder=2)
+            for xi, vi in zip(x + (j - 0.5) * 0.38, v):
+                ax.text(xi, vi + (300 if vi >= 0 else -300), f"{vi / 1000:.1f}k", ha="center",
+                        va="bottom" if vi >= 0 else "top", fontsize=6.5)
+        ax.axhline(0, color="#52514e", lw=0.8)
+        ax.set_xticks(x, [lab[m] for m in models], fontsize=7.5)
+        ax.set_title(f"({'a' if q == 'front' else 'b'}) {'front of queue (optimistic)' if q == 'front' else 'back of queue (pessimistic)'}",
+                     loc="left", fontsize=10)
+        ax.yaxis.grid(True, color="#e4e3df", lw=0.8, zorder=0)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    axes[0].set_ylabel("$ per day, 100-share lot", fontsize=8.5)
+    axes[0].legend(frameon=False, fontsize=7.5)
+    fig.tight_layout()
+    out = (config.REPO / "poster" / "figures" / "pnl_enhanced.png") if poster else OUT / "pnl_enhanced.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    print("wrote", out)
 
 
 def replot():
@@ -265,5 +397,91 @@ def plot(res, models):
     print("wrote", out)
 
 
+STAGES = [("base", None), ("+ 2-tick spread", dict(min_spread=2)), ("+ volatility pause", dict(volq=0.75)),
+          ("+ queue cap 500", dict(qmax=500)), ("+ confidence 0.2", dict(theta=0.2))]
+
+
+def main_ablation():
+    """Add the rules one at a time with the SAME fixed values for every model (nothing tuned), at 10 us, no rebate,
+    on the test and untouched days: which rule makes the money, and do the models still beat no-model / random?"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    lat = latencies_ms()
+    models = ["none", "oracle", "random", "mlp_kd", "raw_conv", "lgbm", "deeplob"]
+    base = json.loads((OUT / "metrics.json").read_text())["theta"]
+    settings = {}
+    for m in models:
+        for back in (False, True):
+            cur = dict(theta=base[f"{m}/{'back' if back else 'front'}"], min_spread=1, volq=None, qmax=NO_Q)
+            for name, upd in STAGES:
+                if upd:
+                    cur.update(upd)
+                th = 0.0 if m == "none" else cur["theta"]
+                settings[(m, back, name)] = (m, th, 0.01, back, 0.0, cur["min_spread"], cur["volq"], cur["qmax"])
+    res = {"stages": [n for n, _ in STAGES]}
+    for split in ("test", "oos"):
+        r, n_days = run_split(split, models, lat, sorted(set(settings.values()), key=str))
+        res[split] = dict(n_days=n_days, rows=[dict(model=m, queue="back" if b else "front", stage=n, **r[s_])
+                                               for (m, b, n), s_ in settings.items()])
+        for back in (False, True):
+            print(f"{split} {'back' if back else 'front'}")
+            for m in models:
+                print(f"  {m:9s}" + " ".join(f"{r[settings[(m, back, n)]]['pnl_usd_per_day']:9.0f}" for n, _ in STAGES))
+    (OUT / "metrics_ablation.json").write_text(json.dumps(res, indent=1))
+    plot_ablation(res, models)
+
+
+def plot_ablation(res, models):
+    import os
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    poster = bool(os.environ.get("POSTER"))
+    lab = {"none": "no model", "oracle": "perfect predictor", "random": "random side", "mlp_kd": "Feature MLP",
+           "raw_conv": "Mini-DeepLOB", "lgbm": "LightGBM", "deeplob": "DeepLOB"}
+    col = {"none": "#52514e", "oracle": "#a3a29c", "random": "#c9c8c2", "mlp_kd": "#2a78d6", "raw_conv": "#eda100",
+           "lgbm": "#3a9e6e", "deeplob": "#c2413b"}
+    st = res["stages"]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 3.2) if poster else (12, 4.4), dpi=200)
+    for ax, q in zip(axes, ("front", "back")):
+        for m in models:
+            v = [next(r["pnl_usd_per_day"] for r in res["oos"]["rows"] if r["model"] == m and r["queue"] == q
+                      and r["stage"] == s_) / 1000 for s_ in st]
+            ax.plot(range(len(st)), v, marker="o", ms=3.5, lw=1.6 if m not in ("oracle", "random", "none") else 1.0,
+                    color=col[m], label=lab[m], ls="--" if m in ("oracle", "random", "none") else "-")
+        ax.axhline(0, color="#52514e", lw=0.8)
+        ax.set_xticks(range(len(st)), [s_.replace(" ", "\n", 1) for s_ in st], fontsize=7.5)
+        lo = -17 if q == "front" else -4
+        ax.set_ylim(lo, 9.5 if q == "front" else 4.8)
+        for m in models:  # values below the axis: arrow + label at the bottom edge
+            v0 = next(r["pnl_usd_per_day"] for r in res["oos"]["rows"] if r["model"] == m and r["queue"] == q
+                      and r["stage"] == st[0]) / 1000
+            if v0 < lo:
+                ax.annotate(f"{lab[m]}: {v0:.0f}k", (0, lo), xytext=(0.12, lo + 0.06 * (9.5 - lo if q == "front" else 4.8 - lo)),
+                            fontsize=6.5, color=col[m], arrowprops=dict(arrowstyle="->", color=col[m], lw=0.8))
+        ax.set_title(f"({'a' if q == 'front' else 'b'}) {'front of queue (optimistic)' if q == 'front' else 'back of queue (pessimistic)'}",
+                     loc="left", fontsize=10)
+        ax.yaxis.grid(True, color="#e4e3df", lw=0.8)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    axes[0].set_ylabel("$k per day, untouched days", fontsize=8.5)
+    axes[1].legend(frameon=False, fontsize=7, loc="lower right", ncol=2)
+    fig.tight_layout()
+    out = REPO / "poster/figures/pnl_ablation.png" if poster else OUT / "pnl_ablation.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    print("wrote", out)
+
+
 if __name__ == "__main__":
-    replot() if "--plot" in sys.argv else main()
+    if "--ablation" in sys.argv:
+        main_ablation()
+    elif "--plot-ablation" in sys.argv:
+        plot_ablation(json.loads((OUT / "metrics_ablation.json").read_text()),
+                      ["none", "oracle", "random", "mlp_kd", "raw_conv", "lgbm", "deeplob"])
+    elif "--enhanced" in sys.argv:
+        main_enhanced()
+    elif "--plot-enhanced" in sys.argv:
+        plot_enhanced(json.loads((OUT / "metrics_enhanced.json").read_text()),
+                      ["none", "oracle", "random", "mlp_kd", "raw_conv", "lgbm", "deeplob"])
+    else:
+        replot() if "--plot" in sys.argv else main()

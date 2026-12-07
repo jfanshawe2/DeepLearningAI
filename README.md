@@ -151,6 +151,12 @@ data, a latency-matched teacher and tree students. Only methods that give the st
 teacher-labelled extra data lifts Mini-DeepLOB (the tiny conv student) to 0.6670 test / 0.6620 untouched, and FitNets
 +0.12; the rest change nothing. Details: [results/training_methods.md](results/training_methods.md).
 
+**Market-maker rules (2026-12-07).** Adding one rule (quote only when the spread is >= 2 ticks) turns the
+front-of-queue models profitable on the untouched days: +$4.9-8.0k/day for the fast students and LightGBM vs +$3.2k
+for DeepLOB, -$2.6k for random and -$8.9k for no model. At the back of the queue no model (+$3.8k) beats every model. A
+volatility pause and confidence threshold tuned on validation overfit and hurt out of sample. The profit rests mostly
+on one day (Jun 12) and the test day stays negative. Write-up: [results/pnl_results.md](results/pnl_results.md).
+
 **Base PnL backtest (2026-12-05).** Market making 1 lot at the touch with fills from real displayed trades and a 1 s
 mark-out: the naive maker loses money; a random-side control recovers most of the gain from pulling quotes; near the
 front of the queue the models add $7-13k/day over it and the fast students beat DeepLOB on all 4 untouched days; at
