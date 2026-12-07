@@ -63,8 +63,8 @@ def main():
     ax.set_xlim(xs[0] - 0.6, xs[-1] + 0.6)
     ax.set_ylabel("Test accuracy (Dec 12)", color=MUTED, fontsize=9)
     heads = [("T", "TEACHERS — big or slow", "DeepLOB 61.6k params, 1,764 µs · LightGBM 27 µs"),
-             ("M", "STUDENT 1: small MLP", f"4.7k params, {cl['mlp']['p50_ns'] / 1e3:.1f} µs · reads 34 hand-made features"),
-             ("C", "STUDENT 2: tiny conv", f"8.4k params, {cl['raw_conv']['p50_ns'] / 1e3:.1f} µs · also reads the raw order book")]
+             ("M", "STUDENT 1: feature MLP", f"4.7k params, {cl['mlp']['p50_ns'] / 1e3:.1f} µs · reads 34 hand-made features"),
+             ("C", "STUDENT 2: mini-DeepLOB", f"8.4k params, {cl['raw_conv']['p50_ns'] / 1e3:.1f} µs · also reads the raw order book")]
     trans = ax.get_xaxis_transform()
     for g, title, sub in heads:
         gx = [x for x, b in zip(xs, bars) if b[0] == g]

@@ -340,7 +340,7 @@ def plot():
     summary = json.loads((OUT / "summary.json").read_text())
     if poster:
         summary = {"raw_conv": summary["raw_conv"]}
-    titles = {"mlp": "Small MLP (4.7k params, features only)", "raw_conv": "Tiny conv (8.4k params, features + raw window)"}
+    titles = {"mlp": "Feature MLP (4.7k params, features only)", "raw_conv": "Mini-DeepLOB (8.4k params, features + raw window)"}
     fig, axes = plt.subplots(1, len(summary), figsize=(6.4, 4.3) if poster else (6.6 * len(summary), 4.6), dpi=200,
                              squeeze=False)
     for ax, (arch, sel) in zip(axes[0], summary.items()):

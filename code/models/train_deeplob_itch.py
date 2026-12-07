@@ -95,6 +95,8 @@ class Split:
                 self.stats[s] = st_today
                 prev_stats[s] = st_today
                 f = pl.read_parquet(FEAT_DIR / d / f"{s}.parquet", columns=["ts", "y_next"])
+                if f.height == 0:   # e.g. no extra rows for this stock-day; statistics above still carried forward
+                    continue
                 if per_day_limit and f.height > per_day_limit:  # random subset of rows per stock-day
                     f = f[np.sort(rng.choice(f.height, per_day_limit, replace=False))]
                 i = np.searchsorted(ts, f["ts"].to_numpy())

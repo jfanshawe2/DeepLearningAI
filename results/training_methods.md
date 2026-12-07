@@ -70,3 +70,36 @@ teacher x student grid, including the raw MLP and LightGBM-only teachers, is in 
    the target stocks, extra stocks add little (consistent with the learning curve: 1 → 3 days adds 0.2-0.4 points).
 6. **Compression-aware fine-tuning keeps the accuracy:** rewound retraining after pruning to 17-21% of weights, and
    3 epochs of quantisation-aware training, both stay within 0.1 points of the dense float students.
+
+## Distillation methods compared (2026-12-06/07)
+
+*Code: `code/models/distill_methods.py`; full table: `distill_methods/summary.md`; figure: `distill_methods/methods_gain.png`.
+Recommended by `research/C` and `research/H3` (K1, K5, K6, D2, D5, D6). Same rows, splits and selection rules; 3 seeds;
+reference = standard KD (τ = 1, α = 0.5) retrained in the same run. Students renamed for clarity: small MLP =
+**Feature MLP**, tiny conv = **Mini-DeepLOB**.*
+
+![Distillation methods](distill_methods/methods_gain.png)
+
+| Method | Feature MLP: test / untouched | Mini-DeepLOB: test / untouched |
+|---|---|---|
+| Standard KD (reference) | 0.6616 / 0.6567 | 0.6644 / 0.6591 |
+| Temperature (τ = 4, chosen on validation) | 0.6617 / 0.6569 | 0.6647 / 0.6598 |
+| Logit matching (MSE on teacher logits, D2) | 0.6620 / 0.6566 | 0.6646 / 0.6597 |
+| Born-again, 2nd generation (K5) | 0.6611 / 0.6561 | 0.6650 / 0.6595 |
+| FitNets: copy DeepLOB's LSTM state (K1, β = 0.1 chosen on validation; β = 1 hurts) | n/a | **0.6656 / 0.6606** |
+| **Teacher-labelled extra data** (K6 / D5; +1.8M unused book updates labelled by the teachers) | 0.6623 / 0.6577 | **0.6670 / 0.6620** |
+| Distil into small trees (15-leaf LightGBM, soft vs hard labels) | 0.6610 vs 0.6614 | |
+
+**Latency-matched teacher (D6)**, scored on the move after the delay (y_L):
+
+| | Usual student | Trained directly on y_L | Distilled from LightGBM on y_L | Distilled from DeepLOB on y_L |
+|---|---|---|---|---|
+| L = 0.1 ms, Mini-DeepLOB test / untouched | 0.6236 / 0.6135 | 0.6207 / 0.6108 | 0.6237 / 0.6142 | – |
+| L = 1 ms, Mini-DeepLOB test / untouched | 0.5538 / 0.5514 | 0.5531 / 0.5536 | 0.5551 / 0.5555 | 0.5554 / 0.5553 |
+
+**Reading.** With a binary target the teacher's soft label is a single probability, so methods that only reshape it
+(temperature, logit matching, born-again, tree students) change nothing, as the research predicted. The methods
+that help give the student *more information*: more inputs labelled by the teacher (+0.26 test / +0.29 untouched for
+Mini-DeepLOB) or the teacher's internal features (+0.12 / +0.15), and both help only the student that reads the raw
+book. The signal decays fast with delay (0.66 → 0.62 at 0.1 ms → 0.55 at 1 ms); matching the teacher to a 1 ms delay
+adds ~0.4 points on untouched days, while training directly on the delayed label is worse (it is noisier).

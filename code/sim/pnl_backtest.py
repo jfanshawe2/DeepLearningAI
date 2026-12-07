@@ -229,8 +229,8 @@ def plot(res, models):
     import matplotlib.pyplot as plt
     col = {"none": "#52514e", "oracle": "#8a8984", "random": "#e87ba4", "mlp_kd": "#2a78d6", "raw_conv": "#eda100", "lgbm": "#eb6834",
            "deeplob": "#1baf7a"}
-    lab = {"none": "no model (quote both sides)", "oracle": "perfect predictor", "random": "random side (control)", "mlp_kd": "small MLP, distilled",
-           "raw_conv": "tiny conv, distilled", "lgbm": "LightGBM", "deeplob": "DeepLOB"}
+    lab = {"none": "no model (quote both sides)", "oracle": "perfect predictor", "random": "random side (control)", "mlp_kd": "feature MLP, distilled",
+           "raw_conv": "mini-DeepLOB, distilled", "lgbm": "LightGBM", "deeplob": "DeepLOB"}
     import os
     poster = bool(os.environ.get("POSTER"))
     fig, axes = plt.subplots(1, 2, figsize=(13, 2.85) if poster else (12, 4.4), dpi=200, sharey=False)

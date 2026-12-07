@@ -37,7 +37,7 @@ def main():
     lgbm_acc = json.loads((R / "learning_curve/event.json").read_text())["3"]["lgbm"]["acc"]
     dl_acc = json.loads((R / "deeplob_itch/metrics.json").read_text())["test"]["acc"]
 
-    students = ["Small MLP 4.7k\n(features only)", "Raw MLP 17k\n(features + raw book)", "Tiny conv 8.4k\n(features + raw book)"]
+    students = ["Feature MLP 4.7k\n(features only)", "Raw MLP 17k\n(features + raw book)", "Mini-DeepLOB 8.4k\n(features + raw book)"]
     teachers = [("none", GREY), ("DeepLOB", AQUA), ("LightGBM", ORANGE), ("average", VIOLET)]
     rows = {0: [d["direct"]["runs"], d["kd_deeplob_a0.5"]["runs"], d["kd_lgbm_a0.5"]["runs"], d["kd_ens_a0.5"]["runs"]],
             1: [dr[f"raw_mlp_{v}"]["runs"] for v in ("direct", "kd_deeplob", "kd_lgbm", "kd_ens")],

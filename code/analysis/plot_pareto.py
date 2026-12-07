@@ -22,7 +22,7 @@ PF = Path(__file__).resolve().parents[2] / "poster" / "figures"
 BLUE, ORANGE, AQUA, YELLOW, GREY, INK, MUTED = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8a8984", "#0b0b0b", "#52514e"
 
 
-OFFSETS = {"Tiny conv, C float": ((9, -3), "left"), "Tiny conv, C int8 (clip)": ((2, -13), "left")}
+OFFSETS = {"Mini-DeepLOB, C float": ((9, -3), "left"), "Mini-DeepLOB, C int8 (clip)": ((2, -13), "left")}
 
 
 def main():
@@ -34,10 +34,10 @@ def main():
     pts = [  # (label, latency_us, accuracy, colour, marker, annotate)
         ("DeepLOB, PyTorch CPU", lat["deeplob"]["cpu1_eager"]["p50"], dl, AQUA, "o", True),
         ("LightGBM, Python call", lat["lgbm"]["cpu1_python_predict"]["p50"], ref["lgbm"]["acc"], ORANGE, "o", True),
-        ("Small MLP, TorchScript", lat["mlp_small"]["cpu1_torchscript"]["p50"], q["mlp"]["dense"]["float"]["test"]["acc"], BLUE, "s", True),
-        ("Tiny conv, TorchScript", lat["student_raw_conv"]["cpu1_torchscript"]["p50"], q["raw_conv"]["dense"]["float"]["test"]["acc"], YELLOW, "s", True),
+        ("Feature MLP, TorchScript", lat["mlp_small"]["cpu1_torchscript"]["p50"], q["mlp"]["dense"]["float"]["test"]["acc"], BLUE, "s", True),
+        ("Mini-DeepLOB, TorchScript", lat["student_raw_conv"]["cpu1_torchscript"]["p50"], q["raw_conv"]["dense"]["float"]["test"]["acc"], YELLOW, "s", True),
     ]
-    for arch, col, name in (("mlp", BLUE, "Small MLP"), ("raw_conv", YELLOW, "Tiny conv")):
+    for arch, col, name in (("mlp", BLUE, "Feature MLP"), ("raw_conv", YELLOW, "Mini-DeepLOB")):
         d, p = q[arch]["dense"], q[arch]["pruned"]
         pts += [(f"{name}, C float", d["float"]["c"]["p50_ns"] / 1e3, d["float"]["test"]["acc"], col, "D", True),
                 (f"{name}, C int8 (clip)", d["qat_clip"][0]["c"]["p50_ns"] / 1e3, mean(d["qat_clip"]), col, "^", True),
@@ -45,7 +45,7 @@ def main():
                 (f"{name} pruned {p['model'].split(' ', 1)[1]}, C int8 (clip)", p["qat_clip"][0]["c"]["p50_ns"] / 1e3,
                  mean(p["qat_clip"]), col, "*", True)]
     for lab, *_ in pts:   # pruned tiny conv: label above-left, clear of the cluster
-        if lab.startswith("Tiny conv pruned"):
+        if lab.startswith("Mini-DeepLOB pruned"):
             OFFSETS[lab] = ((8, 6), "left")
     fig, ax = plt.subplots(figsize=(12, 2.7) if POSTER else (9.5, 5.2), dpi=200)
     for lab, x, y, c, m, ann in pts:
@@ -57,7 +57,7 @@ def main():
     ax.set_xlabel("Batch-1 inference latency, one CPU core (µs, log scale)", color=MUTED)
     ax.set_ylabel("Test accuracy (Dec 12)", color=MUTED)
     if not POSTER:
-        ax.set_title("The distilled tiny conv in C matches or beats DeepLOB's accuracy at 1/1,000 to 1/3,000 of its "
+        ax.set_title("The distilled mini-DeepLOB in C matches or beats DeepLOB's accuracy at 1/1,000 to 1/3,000 of its "
                      "latency", loc="left", fontsize=9.5)
     ax.yaxis.grid(True, color="#e4e3df", lw=0.8)
     ax.xaxis.grid(True, color="#e4e3df", lw=0.5, which="major")
@@ -69,7 +69,7 @@ def main():
                 ("^", "C, int8 (first-layer clip)"), ("v", "C, int8 (per-tensor 99.99%)"), ("*", "C, pruned + int8"))]
     ax.legend(handles=handles, frameon=False, fontsize=7.5, loc="lower right", ncol=2 if POSTER else 1)
     fig.text(0.01, 0.005, "Apple M1 Max, single thread, p50. Accuracy: mean of 3 seeds for quantised models. "
-             "Students are distilled (small MLP from LightGBM, tiny conv from DeepLOB + LightGBM).",
+             "Students are distilled (feature MLP from LightGBM, mini-DeepLOB from DeepLOB + LightGBM).",
              fontsize=7, color=GREY)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     out = PF / "pareto.png" if POSTER else R / "pareto.png"

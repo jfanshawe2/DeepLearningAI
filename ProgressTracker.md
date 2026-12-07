@@ -67,3 +67,7 @@
   (code/sim/pnl_backtest.py): fills from real displayed executions (re-streamed 6 days to add displayed-only trade
   counters), queue models, 1 s mark-out, random-side control. Naive maker loses; models add $7-13k/day over random
   near the queue front, fast students beat DeepLOB on all 4 untouched days; nothing beats random at the back. Poster v2.
+
+07/12: seven distillation methods (code/models/distill_methods.py): teacher-labelled extra data best (Mini-DeepLOB
+  0.6670 test / 0.6620 untouched), FitNets +0.12; temperature, logit matching, born-again, tree students no gain;
+  latency-matched teacher +0.4 pt at 1 ms on untouched days. Students renamed Feature MLP / Mini-DeepLOB. Poster v4.

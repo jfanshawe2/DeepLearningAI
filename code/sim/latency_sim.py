@@ -115,10 +115,10 @@ def main():
     # (name, prediction key, inference latency ms, colour, style, label)
     series = [("oracle", None, 0.0, GREY, "--", "Perfect predictor, zero inference time")]
     if "mlp_small" in preds:
-        series.append(("mlp_small", "mlp_small", lat["mlp_small"], BLUE, "--", f"Small MLP 4.6k, direct ({RT}, measured)"))
+        series.append(("mlp_small", "mlp_small", lat["mlp_small"], BLUE, "--", f"Feature MLP 4.6k, direct ({RT}, measured)"))
     if "mlp_small_kd_lgbm_a0.5" in preds:  # same 4.6k network, trained on LightGBM's soft labels (distill.py)
         series.append(("mlp_small_kd", "mlp_small_kd_lgbm_a0.5", lat["mlp_small"], BLUE, "-",
-                       f"Small MLP 4.6k, distilled ({RT}, measured)"))
+                       f"Feature MLP 4.6k, distilled ({RT}, measured)"))
     if "lgbm" in preds:
         series.append(("lgbm", "lgbm", lat["lgbm"], ORANGE, "-", "LightGBM (CPU, measured)"))
     if "deeplob" in preds:
@@ -130,7 +130,7 @@ def main():
     raw_metrics = config.RESULTS_DIR / "distill_raw" / "metrics.json"
     if raw_metrics.exists():
         rm = json.loads(raw_metrics.read_text())
-        for arch, col, label in (("raw_conv", YELLOW, f"Tiny conv 8.4k + raw window, distilled ({RT}, measured)"),
+        for arch, col, label in (("raw_conv", YELLOW, f"Mini-DeepLOB 8.4k (tiny conv), distilled ({RT}, measured)"),
                                  ("raw_mlp", None, None)):
             cands = {k: np.mean([r["val_loss"] for r in v["runs"]]) for k, v in rm.items() if v["arch"] == arch}
             best = min(cands, key=cands.get)
