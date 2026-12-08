@@ -151,6 +151,11 @@ data, a latency-matched teacher and tree students. Only methods that give the st
 teacher-labelled extra data lifts Mini-DeepLOB (the tiny conv student) to 0.6670 test / 0.6620 untouched, and FitNets
 +0.12; the rest change nothing. Details: [results/training_methods.md](results/training_methods.md).
 
+**Deep-learning diagnostics (2026-12-08).** The distilled students are better calibrated than DeepLOB (ECE 0.2-0.7
+vs 1.6-2.1 points). A toy model shows why soft labels help on noisy outcomes. The Feature MLP sits within 0.002 log-loss of
+its scaling floor, while Mini-DeepLOB is still improving with size. The most predictable moves (80% accuracy) come within
+1 ms of an update, faster than DeepLOB can answer. Write-up: [results/diagnostics.md](results/diagnostics.md).
+
 **Distillation x compression and why KD works here (2026-12-07).** A binary vs 3-class test (same rows, horizon and
 teacher) rejects the "dark knowledge" explanation: KD gains are larger with 2 classes than with 3, and temperature never
 matters. On order-book data distillation acts as label denoising. Self-distillation after pruning helps slightly at

@@ -82,3 +82,6 @@
 07/12 (night, later): distill_advanced: weight importance (permutation, super weights), Minitron-style prune->distil
   (self-distil best at high sparsity, +0.1 pt), QAT + distillation (no gain; int4 -1.4 to -2.8 pt), binary vs 3-class
   (KD gains smaller with 3 classes; temperature irrelevant -> KD = label denoising, not dark knowledge).
+08/12: DL diagnostics (code/analysis/dl_diagnostics.py, no retraining): calibration (students ECE 0.2-0.7 pts, DeepLOB
+  1.6-2.1), toy soft-label model, scaling fits (Feature MLP at its floor, Mini-DeepLOB still improving), error analysis
+  (moves within 1 ms: 80% accuracy; 2-tick spreads 68%; selective prediction 79.5% on 33% of rows).
