@@ -15,7 +15,7 @@
   h1 { margin:0; font-size:24px; font-weight:700; letter-spacing:-0.01em; }
   .sub { color:var(--muted); font-size:13px; }
   nav { display:flex; gap:8px; padding:6px 26px 10px; border-bottom:1px solid var(--grid); }
-  nav button { font:inherit; font-size:14px; padding:7px 14px; border-radius:7px; border:1px solid var(--grid);
+  nav button { font:inherit; font-size:14px; padding:7px 12px; white-space:nowrap; border-radius:7px; border:1px solid var(--grid);
                background:var(--panel); color:var(--ink2); cursor:pointer; }
   nav button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:650; }
   #caption { padding:12px 26px 4px; font-size:19px; color:var(--ink); min-height:62px; }
@@ -45,18 +45,40 @@
   .clock { font-variant-numeric:tabular-nums; color:var(--ink2); font-size:14px; min-width:120px; text-align:right; }
   .missing { margin:80px auto; max-width:640px; color:var(--ink2); font-size:17px; }
   code { background:#24272b; padding:2px 6px; border-radius:4px; }
+  nav .grp { color:var(--muted); font-size:12px; align-self:center; margin:0 4px 0 10px; text-transform:uppercase; letter-spacing:.06em; }
+  nav .grp:first-child { margin-left:0; }
+  .ibtn { font:inherit; font-size:14px; padding:8px 12px; border-radius:8px; border:1px solid var(--grid); background:#24272b; color:var(--ink); cursor:pointer; text-align:left; }
+  .ibtn:hover { border-color:var(--accent); }
+  .ichk, .islider { display:flex; align-items:center; gap:8px; color:var(--ink2); font-size:14px; }
+  .islider input { flex:1; accent-color:var(--accent); }
+  .islider span { min-width:52px; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink); font-weight:650; }
+  .iinfo { color:var(--ink2); font-size:14px; line-height:1.5; margin-top:6px; }
+  .ilist { display:flex; flex-direction:column; gap:5px; }
+  .imeth { font:inherit; font-size:13.5px; display:flex; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:7px;
+           border:1px solid var(--grid); background:#1d2024; color:var(--ink2); cursor:pointer; text-align:left; }
+  .imeth.on { border-color:var(--accent); color:#fff; background:#1f2a3a; }
+  .imeth em { font-style:normal; font-size:11px; padding:1px 6px; border-radius:4px; background:#2a2c30; color:var(--ink2); white-space:nowrap; align-self:center; }
+  .imeth em.v-helps, .imeth em.v-best { background:#1f5c3d; color:#c8f3d9; }
+  .imeth em.v-smallgain { background:#3a3420; color:#f3e2b0; }
+  .imeth em.v-nogain { background:#4a2324; color:#f6c9c9; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Fast enough to matter: a two-minute trading replay</h1>
+  <h1>Fast enough to matter: distilling DeepLOB into microsecond students</h1>
   <span class="sub" id="winLabel"></span>
 </header>
 <nav id="acts">
-  <button data-act="1">1 · The naive market maker</button>
-  <button data-act="2">2 · Add a model: speed matters</button>
-  <button data-act="3">3 · The race (spread ≥ 2 ticks)</button>
-  <button data-act="4">4 · Over 4 untouched days</button>
+  <span class="grp">Distillation</span>
+  <button data-act="A">A · Teacher → student</button>
+  <button data-act="B">B · Soft labels</button>
+  <button data-act="C">C · Methods</button>
+  <button data-act="D">D · Compress</button>
+  <span class="grp">Trading</span>
+  <button data-act="1">1 · Naive maker</button>
+  <button data-act="2">2 · Speed</button>
+  <button data-act="3">3 · The race</button>
+  <button data-act="4">4 · 4-day result</button>
 </nav>
 <div id="caption"></div>
 <div class="stage">
@@ -72,16 +94,22 @@
   <span class="clock" id="clock"></span>
 </div>
 <script src="trading_data_real.js"></script>
+<script src="distill_data.js"></script>
+<script src="distill_intro.js"></script>
 <script>
 (() => {
   const D = window.TRADE_DATA;
-  if (!D) {
-    document.body.innerHTML = '<div class="missing"><h2>No replay data yet</h2>Real Nasdaq data is not stored in the repository ' +
-      '(no redistribution licence). Build the window locally:<br><br><code>python demo/build_trading_demo.py</code><br><br>' +
-      'then reload this page.</div>';
+  const $ = id => document.getElementById(id);
+  if (!D) {   // the distillation scenes still work; the trading acts need the local data file
+    document.querySelectorAll('#acts button[data-act]').forEach(b => { if (!isNaN(+b.dataset.act)) b.disabled = true; });
+    $("winLabel").textContent = "trading acts need demo/trading_data_real.js (python demo/build_trading_demo.py)";
+    const setI = k => { document.querySelectorAll("#acts button").forEach(b => b.classList.toggle("on", b.dataset.act === k));
+      $("caption").innerHTML = INTRO.caption(k); document.querySelector(".controls").style.visibility = "hidden"; $("note").textContent = "";
+      INTRO.start(k, $("main"), $("board")); };
+    document.querySelectorAll("#acts button").forEach(b => b.onclick = () => { if (isNaN(+b.dataset.act)) setI(b.dataset.act); });
+    setI("A");
     return;
   }
-  const $ = id => document.getElementById(id);
   const W_MS = D.window_s * 1000, L = D.labels, C = D.colors;
   const usd = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toFixed(0);
   const fmtLat = ms => ms < 0.001 ? (ms * 1e6).toFixed(0) + " ns" : ms < 1 ? (ms * 1e3).toFixed(ms < 0.01 ? 1 : 0) + " µs" : ms.toFixed(2) + " ms";
@@ -111,9 +139,19 @@
   };
   let act = 1, t = 0, playing = false, last = null, speed = 6;
 
+  const ORDER = ["A", "B", "C", "D", 1, 2, 3, 4];
   function setAct(a) {
+    if (typeof a === "string" && isNaN(+a)) {
+      act = a; playing = false;
+      document.querySelectorAll("#acts button").forEach(b => b.classList.toggle("on", b.dataset.act === a));
+      $("caption").innerHTML = INTRO.caption(a);
+      document.querySelector(".controls").style.visibility = "hidden"; $("note").textContent = "";
+      INTRO.start(a, cv, $("board"));
+      return;
+    }
+    a = +a; INTRO.stop(); document.querySelector(".controls").style.visibility = "visible";
     act = a; t = 0; last = null;
-    document.querySelectorAll("#acts button").forEach(b => b.classList.toggle("on", +b.dataset.act === a));
+    document.querySelectorAll("#acts button").forEach(b => b.classList.toggle("on", b.dataset.act === String(a)));
     $("caption").innerHTML = ACTS[a].cap;
     $("play").disabled = a === 4;
     buildBoard(); draw();
@@ -283,6 +321,7 @@
     });
   }
   function draw() {
+    if (typeof act === "string") return;
     const r = size(); ctx.clearRect(0, 0, r.width, r.height);
     const padL = act === 4 ? 230 : act === 2 ? 110 : 64, x0 = padL, w = r.width - padL - (act === 3 || act === 1 ? 110 : act === 4 ? 130 : 18);
     if (act === 1) {
@@ -313,17 +352,20 @@
   $("restart").onclick = () => { t = 0; last = null; draw(); if (!playing && act !== 4) $("play").click(); };
   $("speed").onchange = e => { speed = +e.target.value; };
   $("bar").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); t = W_MS * (e.clientX - r.left) / r.width; draw(); };
-  document.querySelectorAll("#acts button").forEach(b => b.onclick = () => setAct(+b.dataset.act));
+  document.querySelectorAll("#acts button").forEach(b => b.onclick = () => setAct(isNaN(+b.dataset.act) ? b.dataset.act : +b.dataset.act));
   addEventListener("keydown", e => {
-    if (e.key === " ") { e.preventDefault(); $("play").click(); }
-    else if ("1234".includes(e.key)) setAct(+e.key);
-    else if (e.key === "ArrowRight" && act < 4) setAct(act + 1);
-    else if (e.key === "ArrowLeft" && act > 1) setAct(act - 1);
+    const i = ORDER.indexOf(act);
+    if (e.key === " ") { e.preventDefault(); if (typeof act !== "string") $("play").click(); }
+    else if ("1234".includes(e.key) && e.key.length === 1) setAct(+e.key);
+    else if ("abcd".includes(e.key.toLowerCase()) && e.key.length === 1) setAct(e.key.toUpperCase());
+    else if (e.key === "ArrowRight" && i < ORDER.length - 1) setAct(ORDER[i + 1]);
+    else if (e.key === "ArrowLeft" && i > 0) setAct(ORDER[i - 1]);
     else if (e.key === "r") $("restart").click();
   });
   addEventListener("resize", draw);
   const h = Object.fromEntries(location.hash.slice(1).split("&").filter(Boolean).map(kv => kv.split("=")));
-  setAct(+(h.act || 1)); playing = false; $("play").textContent = "Play"; t = h.t ? 1000 * +h.t : 0; draw();
+  const a0 = h.act || "A";
+  if (isNaN(+a0)) setAct(a0); else { setAct(+a0); playing = false; $("play").textContent = "Play"; t = h.t ? 1000 * +h.t : 0; draw(); }
 })();
 </script>
 </body>

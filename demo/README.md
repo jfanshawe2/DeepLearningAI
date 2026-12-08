@@ -1,4 +1,25 @@
-# Live demo 1 (for the presentation): `trading.html`, a three-act trading replay
+# Live demo 1 (for the presentation): `trading.html`
+
+**Opening.** If double-clicking opens the code, double-click `Open trading demo.command` instead, or right-click
+`trading.html` → Open With → Google Chrome.
+
+**Distillation scenes (A-D).** These are interactive and use only committed results (`distill_data.js`, built by
+`python demo/build_distill_data.py`), so they work without market data.
+
+- **A · Teacher → student.** An animated order book feeds DeepLOB and Mini-DeepLOB in slow motion (1 s on screen =
+  1 ms of market time). A timeline shows the student answering at 1.5 µs and the price moving before DeepLOB answers
+  at 1.76 ms. Use "New book update" to draw a new case.
+- **B · Soft labels.** 100 identical-looking moments flip like coins (65% up), set against the teacher's steady odds.
+  Includes the toy experiment with a training-size slider and the binary vs 3-class result: label denoising, not dark
+  knowledge.
+- **C · Methods.** Click any of the eight distillation methods to see an animated schematic and its measured gain;
+  temperature has a τ slider comparing 2 and 3 classes.
+- **D · Compress.** A pruning slider (lottery-ticket accuracy curve), an int8 toggle with C latency, and "remove the
+  100 most important weights" vs 100 random.
+
+Keys: A-D and 1-4 jump to a scene, ← / → step through all eight.
+
+# Trading scenes (1-4): a three-act trading replay
 
 Open `demo/trading.html` in a browser (double-click; no server or internet needed). It replays a two-minute QQQ window from a
 held-out day through the same simulator as the PnL backtest (`code/sim/pnl_backtest.py`): front-of-queue fills from real
