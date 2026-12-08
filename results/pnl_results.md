@@ -124,3 +124,49 @@ The base caveats apply:
 - 1 lot, no inventory, cancellations ahead ignored, non-reactive replay.
 - Fill rates at 2-tick spreads are probably optimistic: wide spreads are when other makers improve the price, and the
   replay does not let them do that in response to us.
+
+## Optimised DeepLOB latency and bootstrap confidence intervals (2026-12-07)
+
+**DeepLOB, optimised.** Batch-1 CPU latency of the same paper-size DeepLOB, measured with
+`code/models/latency_deeplob_opt.py`:
+
+| Runtime | Latency |
+|---|---|
+| PyTorch eager, 1 thread | 1,764 µs |
+| ONNX Runtime, 1 thread | 751 µs |
+| ONNX Runtime, 4 threads | **486 µs** (best) |
+| ONNX Runtime dynamic int8 | 940–980 µs (slower) |
+| torch.compile | 1,574 µs |
+
+The ONNX output matches PyTorch to 1e-8. The students stay 300–1,000× faster: 0.5–1.5 µs in C.
+
+**Bootstrap.** Script: `code/sim/pnl_bootstrap.py`; output: `pnl/bootstrap.json`; figure: `pnl/pnl_rules.png`.
+- **Rule:** 2-tick spread, front of queue, 10 µs own latency, no rebate.
+- **Blocks:** 30-minute blocks of each stock-day, 156 in all.
+- **Resampling:** paired (the same blocks for every model), 10,000 resamples, percentile 95% CI.
+- **Retraining:** none; saved predictions only.
+
+| $/day, untouched days | mean | 95% CI |
+|---|---|---|
+| Feature MLP (0.5 µs) | +4,918 | [−91, +10,978] |
+| Mini-DeepLOB (1.5 µs) | +5,694 | [+826, +12,469] |
+| LightGBM (27 µs) | +8,039 | [+2,930, +14,798] |
+| DeepLOB, ONNX Runtime (0.49 ms) | +4,828 | [+1,382, +8,966] |
+| DeepLOB, PyTorch (1.76 ms) | +3,202 | [−982, +7,642] |
+| Random side | −2,573 | [−9,331, +2,682] |
+| No model | −8,892 | [−19,207, −401] |
+| *Paired differences:* | | |
+| each model − random | +5.8k to +10.6k | all exclude 0 |
+| students − DeepLOB (1.76 ms) | +1.7k / +2.5k | [−4.3k, +7.8k] / [−3.4k, +9.2k] |
+| LightGBM − DeepLOB (1.76 ms) | +4.8k | [−0.6k, +11.6k] |
+| students − DeepLOB (0.49 ms) | +0.1k / +0.9k | include 0 |
+
+**Reading:**
+- Every model's quote-pulling has real information: it beats the random control significantly.
+- The ordering "fast students above slow DeepLOB" is consistent, but it is **not significant on 4 days**. Optimising
+  DeepLOB to 0.49 ms closes most of the gap.
+- With Jun 12 left out, every model is within ±$1k/day of zero and no difference is significant.
+- At the back of the queue, all models are positive (+$2.6–3.0k), but none beats no model.
+
+This is a signal-to-noise limit of the short sample, not evidence against the latency effect. The latency simulator
+and the accuracy-vs-latency results show that effect directly.

@@ -76,3 +76,6 @@
   threshold; --enhanced tunes on validation, --ablation adds them one at a time). 2-tick spread filter alone makes the
   front-of-queue models profitable on untouched days (students/LightGBM +$4.9-8.0k/day, DeepLOB +$3.2k, random
   -$2.6k); validation-tuned extra rules overfit. Profit concentrated on Jun 12; test day still negative.
+07/12 (night): DeepLOB optimised latency (ONNX Runtime 0.49 ms, 4 threads; 0.75 ms 1 thread). Paired 30-min block
+  bootstrap (95% CI) of the 2-tick-rule PnL: all models beat random; students vs DeepLOB not significant. Poster v5
+  with the new PnL panel.

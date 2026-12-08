@@ -52,14 +52,15 @@ GRID = dict(theta=[0.0, 0.05, 0.1, 0.2], min_spread=[1, 2], volq=[None, 0.9, 0.7
 
 
 @nb.njit(cache=True)
-def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, back, rebate, quote_ok, qmax):
+def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, back, rebate, quote_ok, qmax, blk, blk_pnl):
     """Returns n_buy, n_sell, pnl_cents, spread_cents, adverse_cents (per share, summed over fills).
     Queue model: we join a price level behind the visible size (qa = displayed size), except in front mode when the
     level is NEW at that moment (being fast buys the front: qa = 0). After a fill, or after pulling and re-quoting at
     the same price, we re-join at the back. Displayed executions at our price reduce the queue ahead of us; we fill
     when they exceed it (cancellations ahead of us are ignored).
     Strategy filters (all off in the base case): quote_ok[k] False pauses quoting (spread too narrow or market too
-    fast); a NEW queue position is only taken if the visible size at that price is <= qmax shares."""
+    fast); a NEW queue position is only taken if the visible size at that price is <= qmax shares.
+    blk[k] is the time block of event k; each fill's PnL is also added to blk_pnl[blk[k]] (for the block bootstrap)."""
     n = t.shape[0]
     m = dec_t.shape[0]
     j, d = 0, 0
@@ -101,6 +102,7 @@ def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, bac
             if bv > qa:            # the volume reached us: sell 1 lot at a, then re-join at the back
                 ns_ += 1
                 pnl += a - mid_h[k] + rebate
+                blk_pnl[blk[k]] += a - mid_h[k] + rebate
                 spr += a - mid0
                 adv += mid_h[k] - mid0
                 qa = asz[k] if ask[k] == a else 0
@@ -110,6 +112,7 @@ def simulate(t, bid, ask, bsz, asz, cumb, cums, mid_h, dec_t, dec_v, t0, t1, bac
             if sv > qb:
                 nb_ += 1
                 pnl += mid_h[k] - b + rebate
+                blk_pnl[blk[k]] += mid_h[k] - b + rebate
                 spr += mid0 - b
                 adv += mid0 - mid_h[k]
                 qb = bsz[k] if bid[k] == b else 0
@@ -192,6 +195,7 @@ def run_split(name, models, lat, settings):
             B = book(day, sym)
             t0, t1 = int(ts[0]), int(ts[-1])
             ok_cache = {}
+            blk0 = np.zeros(len(B["t"]), np.int64)
             for s in settings:
                 model, theta, infra, back, rebate = s[:5]
                 min_spread, volq, qmax = s[5:8] if len(s) == 8 else (1, None, NO_Q)
@@ -209,7 +213,7 @@ def run_split(name, models, lat, settings):
                     dv = np.where(p > 0.5 + theta, 1, np.where(p < 0.5 - theta, -1, 0)).astype(np.int8)
                     dt_ = ts + int(round((lat[model] + infra) * 1e6))
                 r = simulate(B["t"], B["bid"], B["ask"], B["bsz"], B["asz"], B["cumb"], B["cums"], B["mid_h"],
-                             dt_, dv, t0, t1, back, rebate, quote_ok, qmax)
+                             dt_, dv, t0, t1, back, rebate, quote_ok, qmax, blk0, np.zeros(1))
                 acc = out.setdefault(s, np.zeros(5))
                 acc += np.array(r, dtype=np.float64)
                 pd_ = per_day.setdefault(s, {})
