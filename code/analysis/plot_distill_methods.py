@@ -32,7 +32,7 @@ def main():
     rows = [("Temperature (τ chosen on val.)", "kd_tau"), ("Logit matching", "logit"), ("Born-again (2nd gen.)", "born_again"),
             ("FitNets: copy DeepLOB's features", "fitnets"), ("Teacher-labelled extra data", "extra_data")]
     studs = [("mlp", "Feature MLP", BLUE), ("raw_conv", "Mini-DeepLOB", YELLOW)]
-    fig, ax = plt.subplots(figsize=(6.6, 3.75) if POSTER else (8, 4.4), dpi=200)
+    fig, ax = plt.subplots(figsize=(6.6, 3.1) if POSTER else (8, 4.4), dpi=200)
     y0 = np.arange(len(rows) + 1)[::-1]
     h = 0.36
     for j, (arch, name, col) in enumerate(studs):
