@@ -151,6 +151,12 @@ data, a latency-matched teacher and tree students. Only methods that give the st
 teacher-labelled extra data lifts Mini-DeepLOB (the tiny conv student) to 0.6670 test / 0.6620 untouched, and FitNets
 +0.12; the rest change nothing. Details: [results/training_methods.md](results/training_methods.md).
 
+**Distillation x compression and why KD works here (2026-12-07).** A binary vs 3-class test (same rows, horizon and
+teacher) rejects the "dark knowledge" explanation: KD gains are larger with 2 classes than with 3, and temperature never
+matters. On order-book data distillation acts as label denoising. Self-distillation after pruning helps slightly at
+high sparsity, but not for int8 / int4 QAT. A few hundred weights tied to 10 ms order flow and level-1 queue
+imbalance carry most of the accuracy. Write-up: [results/distill_advanced.md](results/distill_advanced.md).
+
 **Market-maker rules (2026-12-07).** Adding one rule (quote only when the spread is >= 2 ticks) turns the
 front-of-queue models profitable on the untouched days: +$4.9-8.0k/day for the fast students and LightGBM vs +$3.2k
 for DeepLOB, -$2.6k for random and -$8.9k for no model. At the back of the queue no model (+$3.8k) beats every model. A

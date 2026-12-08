@@ -79,3 +79,6 @@
 07/12 (night): DeepLOB optimised latency (ONNX Runtime 0.49 ms, 4 threads; 0.75 ms 1 thread). Paired 30-min block
   bootstrap (95% CI) of the 2-tick-rule PnL: all models beat random; students vs DeepLOB not significant. Poster v5
   with the new PnL panel.
+07/12 (night, later): distill_advanced: weight importance (permutation, super weights), Minitron-style prune->distil
+  (self-distil best at high sparsity, +0.1 pt), QAT + distillation (no gain; int4 -1.4 to -2.8 pt), binary vs 3-class
+  (KD gains smaller with 3 classes; temperature irrelevant -> KD = label denoising, not dark knowledge).

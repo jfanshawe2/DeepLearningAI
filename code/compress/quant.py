@@ -37,6 +37,7 @@ from compress.common import best_variant, kd_target, load, log, make, scores, tr
 OUT = config.RESULTS_DIR / "quant"
 RT = config.RESULTS_DIR / "runtime"
 STUDENTS = config.DATA_DIR / "students"
+QMAX = 127   # symmetric integer range: 127 = int8; set to 7 for int4 (accuracy experiments only, no C kernel)
 
 
 def fq(x, s, dim=None):
@@ -46,7 +47,7 @@ def fq(x, s, dim=None):
         shape = [1] * x.dim()
         shape[dim] = -1
         s = s.view(shape)
-    q = torch.clamp(torch.round(x / s), -127, 127) * s
+    q = torch.clamp(torch.round(x / s), -QMAX, QMAX) * s
     return x + (q - x).detach()
 
 
@@ -76,11 +77,11 @@ class QWrap(nn.Module):
         if self.pc:
             s = self.s_in.view(1, -1, 1) if w.dim() == 3 else self.s_in.view(1, -1)
             w_eff = w * s
-            sw = (w_eff.detach().abs().flatten(1).amax(1) / 127).clamp(min=1e-12)
+            sw = (w_eff.detach().abs().flatten(1).amax(1) / QMAX).clamp(min=1e-12)
             wq = fq(w_eff, sw, 0) / s
             xq = fq(x, self.s_in, 1)
         else:
-            sw = (w.detach().abs().flatten(1).amax(1) / 127).clamp(min=1e-12)
+            sw = (w.detach().abs().flatten(1).amax(1) / QMAX).clamp(min=1e-12)
             wq = fq(w, sw, 0)
             xq = fq(x, self.s_in)
         if isinstance(self.mod, nn.Conv1d):
@@ -91,9 +92,9 @@ class QWrap(nn.Module):
         v = torch.cat(self.samples).cpu()       # quantile on CPU (large inputs, any device)
         if self.pc:
             v = v[torch.randperm(len(v))[:500_000]]
-            self.s_in.copy_(torch.quantile(v, self.pct, dim=0) / 127 + 1e-6)
+            self.s_in.copy_(torch.quantile(v, self.pct, dim=0) / QMAX + 1e-6)
         else:
-            self.s_in.fill_(float(torch.quantile(v[torch.randperm(len(v))[:1_000_000]], self.pct)) / 127 + 1e-12)
+            self.s_in.fill_(float(torch.quantile(v[torch.randperm(len(v))[:1_000_000]], self.pct)) / QMAX + 1e-12)
         self.samples, self.calibrating = [], False
 
 
