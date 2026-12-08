@@ -1,0 +1,47 @@
+{
+ "model": "DeepLOB (paper size)",
+ "params": 61490,
+ "test": {
+  "acc": 0.629795,
+  "auc": 0.6742656926349909,
+  "logloss": 0.64668185157271,
+  "per_symbol_acc": {
+   "QQQ": 0.6359568709621093,
+   "PYPL": 0.6279492729173011,
+   "NVDA": 0.6253802139833663
+  }
+ },
+ "best_val_acc": 0.6341425,
+ "epochs_run": 1,
+ "best_epoch": 0,
+ "n_train": 400000,
+ "n_val": 400000,
+ "n_test": 400000,
+ "settings": {
+  "max_epochs": 1,
+  "patience": 5,
+  "bs": 64,
+  "lr": 0.01,
+  "seed": 0,
+  "threads": 2,
+  "smoke": true,
+  "limit": 400000
+ },
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": 0.6534848014259338,
+   "val_acc": 0.6341425,
+   "val_auc": 0.6770838838484206,
+   "seconds": 137.50853610038757
+  }
+ ],
+ "minutes": 3.228126283486684,
+ "reference_same_rows": {
+  "lgbm": 0.6629079207628494,
+  "mlp_small": 0.6565831192985564,
+  "mlp_large": 0.6560292858618959,
+  "logreg": 0.6379854161131284,
+  "rule_qi_sign": 0.6261045670593097
+ }
+}
