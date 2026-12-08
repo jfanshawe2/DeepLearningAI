@@ -1,4 +1,43 @@
-# Live demo: latency vs adverse selection
+# Live demo 1 (for the presentation): `trading.html`, a three-act trading replay
+
+Open `demo/trading.html` in a browser (double-click; no server or internet needed). It replays a two-minute QQQ window from a
+held-out day through the same simulator as the PnL backtest (`code/sim/pnl_backtest.py`): front-of-queue fills from real
+displayed trades, a 1 s mark-out, a 100-share lot and 10 µs of network latency on top of each model's own inference time.
+
+1. **The naive market maker** quotes at the best bid and ask all the time. The fills are shown live: green means it earned
+   the spread, red means it was picked off. The cumulative PnL falls.
+2. **Add a model: speed matters.** Each model pulls the quote about to be run over after its own latency: Feature MLP
+   0.5 µs, Mini-DeepLOB 1.5 µs, LightGBM 27 µs, DeepLOB 1.76 ms. Each lane is one strategy's fills. The side panel
+   shows how many price moves came before each model could act.
+3. **The race.** Only quote when the spread is at least 2 ticks: live cumulative PnL with a leaderboard.
+4. **Over 4 untouched days.** The full backtest result, with 95% bootstrap confidence intervals, and an honest note on
+   how noisy single windows are.
+
+**Controls**
+
+| Input | Action |
+|---|---|
+| Space | Play / pause |
+| 1-4 or ← / → | Switch act |
+| R | Restart |
+| Speed menu | Replay speed |
+| Progress bar | Click to seek |
+| URL `trading.html#act=2&t=60` | Jump to an act and a time |
+
+**Choosing the window.** The window is picked to be representative, not the best. Among the two-minute windows on
+Dec 16-18 whose ordering matches the 4-day result, it is the one with the median student PnL. Jun 12 is excluded
+because it carries most of the 4-day profit. Act 4 reports how often each ordering happens across all windows.
+
+Build the data (real Nasdaq data, git-ignored because there is no redistribution licence):
+
+```bash
+python demo/build_trading_demo.py      # -> demo/trading_data_real.js (about 2 minutes)
+```
+
+The builder re-simulates the chosen window with a fill-recording copy of the backtest simulator. It asserts that the
+per-strategy totals match the backtest exactly.
+
+# Live demo 2: `index.html`, latency vs adverse selection
 
 Open `index.html` in a browser (double-click; no server or internet needed). It replays a short window of
 held-out QQQ data: at every book update each model predicts the next mid-price move and pulls the quote about
