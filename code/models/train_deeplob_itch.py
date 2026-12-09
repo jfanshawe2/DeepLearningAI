@@ -227,8 +227,19 @@ def main():
                reference_same_rows={k: ref[k]["acc"] for k in ("lgbm", "mlp_small", "mlp_large", "logreg",
                                                                "rule_qi_sign") if k in ref})
     tag = "smoke" if args.smoke else f"seed{args.seed}"
-    (OUT / ("metrics_smoke.json" if args.smoke else "metrics.json")).write_text(json.dumps(res, indent=1))
-    if not args.smoke:
+    if not args.smoke and args.seed != 0:   # extra seeds: save all predictions first (ensemble teacher), then score OOS
+        torch.save(best_state, STORE / f"deeplob_itch_{tag}.pt")
+        np.save(STORE / f"p_up_test_{tag}.npy", pt)
+        np.save(STORE / f"p_up_val_{tag}.npy", predict(model, va, device))
+        np.save(STORE / f"p_up_train_{tag}.npy", predict(model, tr, device))
+        del tr, va
+        oos = Split(["2025-12-16", "2025-12-17", "2025-12-18", "2026-06-12"], prev)
+        po = predict(model, oos, device)
+        res["oos"] = score(oos.y, po, oos.sym)
+        np.save(config.DATA_DIR / "predictions_oos" / f"deeplob_test_{tag}.npy", po.astype(np.float32))
+    name = "metrics_smoke.json" if args.smoke else ("metrics.json" if args.seed == 0 else f"metrics_{tag}.json")
+    (OUT / name).write_text(json.dumps(res, indent=1))
+    if not args.smoke and args.seed == 0:
         torch.save(best_state, STORE / f"deeplob_itch_{tag}.pt")
         np.save(STORE / f"p_up_test_{tag}.npy", pt)
         np.save(STORE / f"p_up_val_{tag}.npy", predict(model, va, device))
