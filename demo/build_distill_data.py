@@ -18,6 +18,22 @@ def j(p):
     return json.loads((R / p).read_text())
 
 
+# A larger case: ensemble -> student distillation of a 9M-parameter transformer on a short-horizon binary prediction market
+# (separate private project; summary numbers only, as agreed with that project: IC, latency, parameter counts, recipe).
+# IC = Spearman correlation of the forecast with the realised move. Test day = the student's first fully out-of-sample day.
+BIG = dict(
+    member_params=9_014_053, n_deep=12, n_tree=6,
+    ic_1s=dict(ensemble=0.2880, student=0.2841), ic_5s=dict(ensemble=0.1693, student=0.1652),
+    markets_won=[75, 85], hours_won=[22, 24], ic_1s_day2=dict(ensemble=0.271, student=0.269),
+    lat_ms=dict(ensemble=1.0, student=0.3, student_note="modelled, not benchmarked"),
+    ic_decay_per_ms=0.001, ic_lead=0.0037, speed_gain_ic=0.0007,
+    alpha=[0.8, 0.8, 0.7, 0.5, 0.4], horizons=["1 s", "5 s", "10 s", "30 s", "60 s"],
+    pruning=dict(heads_masked=16, ffn_keep=0.25, ic_change=0.0),
+    int8=dict(ic_change=0.0004, cpu_fp32_ms=8.86, cpu_int8_ms=19.91),
+    adapt_ic_1s=dict(none=0.3033, head=0.2928, lora=0.2815, full=0.2756),
+)
+
+
 def main():
     dm = j("distill_methods/metrics.json")
     dv = j("distill/metrics.json")["variants"]
@@ -82,6 +98,9 @@ def main():
                    pruned_int8_ns=q["pruned"]["qat_clip"][0]["c"]["p50_ns"], acc_float=q["dense"]["float"]["test"]["acc"],
                    acc_int8=float(np.mean([x["test"]["acc"] for x in q["dense"]["qat_clip"]]))),
         super_weights=dict(base=da["weights/raw_conv"]["val_base"]["acc"], curve=sw),
+        big=BIG,
+        nasdaq_speed=dict(share_moves_within_1ms=0.35, acc_within_1ms=dg["errors"]["time to next move"]["< 1 ms"]["raw_conv"],
+                          pnl_rule={m: j("pnl/bootstrap.json")["front/all4"][m]["mean"] for m in ("raw_conv", "deeplob")}),
     )
     OUT.write_text("window.DISTILL_DATA = " + json.dumps(data, separators=(",", ":")) + ";\n")
     print("wrote", OUT)

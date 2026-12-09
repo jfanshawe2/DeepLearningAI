@@ -369,7 +369,107 @@
     },
   };
 
-  const SCENES = { A, B, C, D };
+
+  // ======================================================================== scene E: a bigger model
+  const E = {
+    caption: `<b>Does it hold for a bigger model?</b> The same ideas on an ensemble of 9M-weight transformers, forecasting a short-horizon binary prediction market (a separate project).` +
+             `<span class="small">Signal = correlation of the forecast with the realised move (IC) on a held-out day. Toggle the market on the right to see when speed is worth more than accuracy.</span>`,
+    init() {
+      S = { market: location.hash.includes("m=nas") ? "nas" : "pm", tilt: 0 };
+      const B = DD.big;
+      panel.innerHTML = `<div class="ilist">
+          <button class="imeth" id="eNas"><span>Nasdaq order book (this project)</span></button>
+          <button class="imeth" id="ePm"><span>Prediction market, 9M transformer</span></button></div>
+        <div class="iinfo" id="eWhy"></div>
+        <div class="iinfo"><b>Same lessons at 9M weights</b><br>
+          • Mask all ${B.pruning.heads_masked} attention heads, or cut the feed-forward layers to ${100 * B.pruning.ffn_keep}%: signal unchanged.<br>
+          • int8: no accuracy loss, but ${(B.int8.cpu_int8_ms / B.int8.cpu_fp32_ms).toFixed(1)}× <i>slower</i> on a CPU (${B.int8.cpu_fp32_ms} → ${B.int8.cpu_int8_ms} ms).<br>
+          • Fine-tuning to recent days hurt: none ${B.adapt_ic_1s.none.toFixed(3)} › head only ${B.adapt_ic_1s.head.toFixed(3)} › LoRA ${B.adapt_ic_1s.lora.toFixed(3)} › full ${B.adapt_ic_1s.full.toFixed(3)}.<br>
+          <span style="color:var(--muted)">Student target = a·teacher + (1−a)·real label, a = ${B.alpha[0]} at 1 s → ${B.alpha[4]} at 60 s. No clean labels-only ablation exists.</span></div>`;
+      panel.querySelector("#eNas").onclick = () => { S.market = "nas"; };
+      panel.querySelector("#ePm").onclick = () => { S.market = "pm"; };
+    },
+    draw(r, tt) {
+      const B = DD.big, W = r.width, H = r.height;
+      panel.querySelector("#eNas").classList.toggle("on", S.market === "nas");
+      panel.querySelector("#ePm").classList.toggle("on", S.market === "pm");
+      // ---- ensemble -> student (left)
+      const lx = 30, ly = 46, bw = 54, bh = 34, gap = 10;
+      text(`Teacher: ${B.n_deep} transformers (${(B.member_params / 1e6).toFixed(1)}M weights each) + ${B.n_tree} tree models`, lx, ly - 14, { w: 650, s: 13, c: COL.teacher });
+      const cells = [];
+      for (let i = 0; i < B.n_deep; i++) {
+        const x = lx + (i % 4) * (bw + gap), y = ly + Math.floor(i / 4) * (bh + gap);
+        rrect(x, y, bw, bh, 6, "#2a1718", COL.teacher);
+        for (let k = 0; k < 4; k++) { ctx.strokeStyle = COL.teacher; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(tt * 3 + i + k); ctx.beginPath(); ctx.moveTo(x + 8 + k * 11, y + 8); ctx.lineTo(x + 12 + k * 11, y + bh - 8); ctx.stroke(); }
+        ctx.globalAlpha = 1; cells.push([x + bw, y + bh / 2]);
+      }
+      const ty = ly + 3 * (bh + gap) + 6;
+      for (let i = 0; i < B.n_tree; i++) {
+        const cx = lx + 18 + i * 40, cy = ty + 6;
+        ctx.strokeStyle = "#3a9e6e"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 9, cy + 12); ctx.moveTo(cx, cy); ctx.lineTo(cx + 9, cy + 12); ctx.stroke();
+        ctx.fillStyle = "#3a9e6e"; [[cx, cy], [cx - 9, cy + 12], [cx + 9, cy + 12]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 3, 0, 7); ctx.fill(); });
+        cells.push([cx + 10, cy + 8]);
+      }
+      const ax = lx + 4 * (bw + gap) + 50, ay = ly + 70;
+      for (const [x, y] of cells) { ctx.strokeStyle = "#4a4d52"; ctx.lineWidth = 1; ctx.setLineDash([4, 5]); ctx.lineDashOffset = -tt * 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ax - 16, ay); ctx.stroke(); }
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(ax, ay, 16, 0, 7); ctx.fillStyle = "#2a1718"; ctx.fill(); ctx.strokeStyle = COL.teacher; ctx.stroke();
+      text("avg", ax, ay + 4, { w: 700, s: 11, c: COL.ink, a: "center" });
+      text(`~${B.lat_ms.ensemble.toFixed(1)} ms on a GPU`, ax, ay + 32, { s: 11, c: COL.muted, a: "center" });
+      const sx = ax + 60, sw = 120, sh = 70, sy = ay - 35;
+      arrow(ax + 18, ay, sx - 6, ay, COL.teacher, tt);
+      text("soft targets", (ax + sx) / 2 + 8, ay - 12, { s: 11, c: COL.teacher, a: "center" });
+      rrect(sx, sy, sw, sh, 10, "#2a2416", COL.student);
+      for (let k = 0; k < 6; k++) { ctx.strokeStyle = COL.student; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(tt * 4 + k); ctx.beginPath(); ctx.moveTo(sx + 14 + k * 17, sy + 12); ctx.lineTo(sx + 20 + k * 17, sy + sh - 12); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      text("Student: 1 transformer, same size", sx + sw / 2, sy - 10, { w: 650, s: 12, c: COL.student, a: "center" });
+      text(`~${B.lat_ms.student} ms (modelled)`, sx + sw / 2, sy + sh + 16, { s: 11, c: COL.muted, a: "center" });
+      // ---- signal kept (bottom left)
+      const gx = 30, gy = H * 0.52, gw = Math.min(420, W * 0.4);
+      text("How much signal does the student keep? (held-out day)", gx, gy, { w: 650, s: 13, c: COL.ink });
+      [["1 s ahead", B.ic_1s], ["5 s ahead", B.ic_5s]].forEach(([lab, v], i) => {
+        const y = gy + 22 + i * 62, sc = gw / 0.32;
+        text(lab, gx, y + 12, { s: 12 });
+        rrect(gx + 80, y, v.ensemble * sc, 16, 4, COL.teacher); text(`ensemble ${v.ensemble.toFixed(3)}`, gx + 86 + v.ensemble * sc, y + 12, { s: 12, c: COL.ink });
+        rrect(gx + 80, y + 22, v.student * sc, 16, 4, COL.student); text(`student ${v.student.toFixed(3)}  (${(100 * v.student / v.ensemble).toFixed(1)}% kept)`, gx + 86 + v.student * sc, y + 34, { s: 12, c: COL.ink });
+      });
+      text(`A uniformly slightly worse copy: the ensemble is better in ${B.markets_won[0]} of ${B.markets_won[1]} markets and ${B.hours_won[0]} of ${B.hours_won[1]} hours.`, gx, gy + 152, { s: 12, c: COL.ink2 });
+      // ---- seesaw: speed gained vs accuracy given up (right)
+      const nas = S.market === "nas";
+      const left = nas ? 1.0 : B.speed_gain_ic, right = nas ? 0.0 : B.ic_lead;   // relative weights
+      const target = nas ? -0.32 : Math.max(-0.32, Math.min(0.32, 0.32 * (right - left) / Math.max(left, right)));
+      S.tilt += (target - S.tilt) * 0.06;
+      const cx = W * 0.77, cy = H * 0.46, L = Math.min(170, W * 0.14);
+      text("Is the speed worth it?", cx, H * 0.1, { w: 700, s: 16, c: COL.ink, a: "center" });
+      text(nas ? "Nasdaq order book (this project)" : "Prediction market, 9M transformer", cx, H * 0.1 + 20, { s: 13, c: COL.ink2, a: "center" });
+      ctx.fillStyle = "#3a3d42"; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - 22, cy + 46); ctx.lineTo(cx + 22, cy + 46); ctx.fill();
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(S.tilt);
+      ctx.strokeStyle = COL.ink2; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.lineTo(L, 0); ctx.stroke();
+      ctx.restore();
+      const end = sgn => [cx + sgn * L * Math.cos(S.tilt), cy + sgn * L * Math.sin(S.tilt)];
+      const pan = ([x, y], color, title, val, sub) => {
+        ctx.strokeStyle = COL.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 26); ctx.stroke();
+        rrect(x - 100, y + 26, 200, 74, 10, "#1d2024", color);
+        text(title, x, y + 44, { w: 650, s: 12, c: color, a: "center" });
+        text(val, x, y + 68, { w: 750, s: 17, c: COL.ink, a: "center" });
+        text(sub, x, y + 88, { s: 11, c: COL.muted, a: "center" });
+      };
+      if (nas) {
+        pan(end(-1), COL.good, "speed gained", "35% of moves", "come before DeepLOB answers");
+        pan(end(1), COL.bad, "accuracy given up", "none", "student 66.5% vs DeepLOB 66.3%");
+      } else {
+        pan(end(-1), COL.good, "speed gained", `+${B.speed_gain_ic.toFixed(4)} IC`, `0.7 ms × ${B.ic_decay_per_ms} IC per ms`);
+        pan(end(1), COL.bad, "accuracy given up", `−${B.ic_lead.toFixed(4)} IC`, "ensemble's lead at 1 s");
+      }
+      const N = DD.nasdaq_speed;
+      panel.querySelector("#eWhy").innerHTML = nas
+        ? `<b style="color:#2fbf71">Speed wins.</b> On Nasdaq ${Math.round(100 * N.share_moves_within_1ms)}% of moves come within 1 ms, and those are the predictable ones (${(100 * N.acc_within_1ms).toFixed(0)}% accuracy). A 1.5 µs student acts on them; DeepLOB (1.76 ms) cannot. With the 2-tick rule: Mini-DeepLOB +$${(N.pnl_rule.raw_conv / 1000).toFixed(1)}k/day vs DeepLOB +$${(N.pnl_rule.deeplob / 1000).toFixed(1)}k/day.`
+        : `<b style="color:#ef5350">Accuracy wins.</b> Here the signal fades slowly (about ${B.ic_decay_per_ms} IC per ms), so the student's 0.7 ms head start buys +${B.speed_gain_ic} IC while its copy loses ${B.ic_lead}: the ensemble is worth ~${Math.round(B.ic_lead / B.speed_gain_ic)}× more. <b>Distil for speed only when the signal decays faster than the time you save.</b>`;
+    },
+  };
+
+  const SCENES = { A, B, C, D, E };
   const now = () => performance.now() / 1000;
   function loop() {
     const r = size(); ctx.clearRect(0, 0, r.width, r.height);
@@ -377,7 +477,7 @@
     raf = requestAnimationFrame(loop);
   }
   window.INTRO = {
-    keys: ["A", "B", "C", "D"],
+    keys: ["A", "B", "C", "D", "E"],
     caption: k => SCENES[k].caption,
     start(k, canvas, panelEl) {
       window.INTRO.stop();

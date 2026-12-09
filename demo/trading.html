@@ -74,6 +74,7 @@
   <button data-act="B">B · Soft labels</button>
   <button data-act="C">C · Methods</button>
   <button data-act="D">D · Compress</button>
+  <button data-act="E">E · Bigger model</button>
   <span class="grp">Trading</span>
   <button data-act="1">1 · Naive maker</button>
   <button data-act="2">2 · Speed</button>
@@ -139,7 +140,7 @@
   };
   let act = 1, t = 0, playing = false, last = null, speed = 6;
 
-  const ORDER = ["A", "B", "C", "D", 1, 2, 3, 4];
+  const ORDER = ["A", "B", "C", "D", "E", 1, 2, 3, 4];
   function setAct(a) {
     if (typeof a === "string" && isNaN(+a)) {
       act = a; playing = false;
@@ -357,7 +358,7 @@
     const i = ORDER.indexOf(act);
     if (e.key === " ") { e.preventDefault(); if (typeof act !== "string") $("play").click(); }
     else if ("1234".includes(e.key) && e.key.length === 1) setAct(+e.key);
-    else if ("abcd".includes(e.key.toLowerCase()) && e.key.length === 1) setAct(e.key.toUpperCase());
+    else if ("abcde".includes(e.key.toLowerCase()) && e.key.length === 1) setAct(e.key.toUpperCase());
     else if (e.key === "ArrowRight" && i < ORDER.length - 1) setAct(ORDER[i + 1]);
     else if (e.key === "ArrowLeft" && i > 0) setAct(ORDER[i - 1]);
     else if (e.key === "r") $("restart").click();

@@ -17,7 +17,14 @@
 - **D · Compress.** A pruning slider (lottery-ticket accuracy curve), an int8 toggle with C latency, and "remove the
   100 most important weights" vs 100 random.
 
-Keys: A-D and 1-4 jump to a scene, ← / → step through all eight.
+- **E · Bigger model.** The same ideas on an ensemble of 9M-weight transformers, from a separate project forecasting a
+  short-horizon binary prediction market. It shows the 12-transformer + 6-tree ensemble distilled into one same-size
+  student, which keeps 98.6% of the 1 s signal. A toggleable seesaw asks "is the speed worth it?": on Nasdaq speed
+  wins, while on the prediction market the ensemble's accuracy lead is worth about 5× the student's 0.7 ms head start.
+  It also lists the repeated lessons (pruning, int8, fine-tuning). Only summary numbers are shown (IC, latency,
+  parameter counts); nothing from that project's data, strategy or P&L.
+
+Keys: A-E and 1-4 jump to a scene, ← / → step through all nine.
 
 # Trading scenes (1-4): a three-act trading replay
 
