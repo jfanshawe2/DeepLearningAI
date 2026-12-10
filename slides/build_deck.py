@@ -170,18 +170,9 @@ def flow(s, x, y, items, w=2.6, h=1.05, gap=0.45):
 # ============================================================================================ 1 title
 s = prs.slides.add_slide(LAYOUT)
 N[0] += 1
-box(s, 0, 0, 7.0, 7.5, NAVY)
-text(s, 0.67, 1.3, 6.0, 0.3, "STAT UN3108 Applied Deep Learning & AI · Final project", size=14, bold=True, color=ORANGE)
-text(s, 0.67, 1.7, 6.0, 1.4, ["Distillation Learning", "for HFT"], size=36, bold=True, color="FFFFFF", space=0)
-text(s, 0.67, 3.25, 5.8, 0.9, "Making deep order-book models fast enough to trade: distil a slow teacher into a microsecond "
-     "student, and find out when speed is worth more than accuracy.", size=14, color=PALE)
-text(s, 0.67, 4.3, 6.0, 0.95, ["Nasdaq TotalView-ITCH (QQQ, PYPL, NVDA) and Kalshi BTC 15-minute contracts",
-                               "Columbia University, Fall 2026"], size=12, color=PALE)
-text(s, 0.67, 5.6, 6.0, 0.3, "Jack Fanshawe", size=12, bold=True, color="FFFFFF")
-box(s, 9.23, 0.27, 3.6, 0.42, BLUE)
-text(s, 9.23, 0.27, 3.6, 0.42, "Final presentation · Dec 10", size=12, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-picture(s, FIG / "race_final.png", 7.4, 1.6, w=5.6, caption="Replayed market making on held-out Nasdaq data: fast distilled students vs DeepLOB")
-text(s, 12.4, 7.05, 0.6, 0.3, "1", size=10, color=FAINT, align=PP_ALIGN.RIGHT)
+box(s, 0, 0, 13.333, 7.5, NAVY)
+text(s, 0, 2.55, 13.333, 1.3, "Distillation Learning for HFT", size=54, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER)
+text(s, 0, 4.0, 13.333, 0.6, "Jack Fanshawe", size=24, color=PALE, align=PP_ALIGN.CENTER)
 
 # ============================================================================================ 2 the order book
 s = new_slide("How a market maker makes money", "The order book: resting buy orders (bids) and sell orders (asks)", "Background")
@@ -229,7 +220,8 @@ s = new_slide("DeepLOB results", "Reproduced on the paper's benchmark, then re-t
 header_bar(s, 0.5, 1.5, 6.0, "Paper's data (FI-2010): weighted F1, %")
 table(s, 0.5, 1.9, 6.0, [["Horizon (updates ahead)", "Paper", "Ours (3 seeds)"],
                          ["10", "83.4", "82.1"], ["20", "72.8", "72.4"], ["50", "80.4", "78.6"]], col_w=[2.6, 1.4, 2.0], size=13)
-text(s, 0.5, 3.25, 6.0, 0.8, ["Reproduced within 0.4-1.7 points, including the paper's odd dip at 20"], size=13, bullet=True)
+text(s, 0.5, 3.25, 6.0, 1.4, ["FI-2010: the paper's benchmark. 5 Finnish stocks (Nasdaq Nordic), 10 trading days in June 2010, top 10 levels; label = mid-price down / flat / up k updates ahead",
+                              "Paper's setup: train days 1-7, test days 8-10. Reproduced within 0.4-1.7 points, including the dip at 20"], size=13, bullet=True)
 header_bar(s, 6.83, 1.5, 6.0, "Nasdaq (QQQ, PYPL, NVDA): next move up or down")
 table(s, 6.83, 1.9, 6.0, [["Model", "Accuracy", "Time per forecast"],
                           ["DeepLOB", "66.3%", "1.76 ms"], ["LightGBM (trees)", "66.3%", "27 µs"],
