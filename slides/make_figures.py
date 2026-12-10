@@ -297,7 +297,7 @@ def deeplob_explain():
     ax.text(45, 33, "w₁ · price + w₂ · size", fontsize=11, color=INK, fontweight="bold")
     ax.text(45, 29.3, "one number per quote:\n'how much is offered, where'", fontsize=9.5, color=MUTED, va="top")
     ax.text(45, 20, "steps 2 down (stride 2):\n40 book numbers → 20", fontsize=9.5, color=INK, va="top")
-    ax.text(45, 13, "32 different kernels\n= 32 learned summaries", fontsize=9.5, color=INK, va="top")
+    ax.text(45, 13, "16 different kernels\n= 16 learned summaries", fontsize=9.5, color=INK, va="top")
     ax.set_title("One convolution, zoomed in", loc="left", fontsize=12, color=NAVY, pad=16)
     fig.tight_layout(); fig.savefig(OUT / "deeplob_zoom.png")
     # (b) the pipeline with what each stage sees
