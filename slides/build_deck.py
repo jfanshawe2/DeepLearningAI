@@ -197,22 +197,14 @@ text(s, 0.7, 4.5, 5.8, 1.6, ["Deep learning model forecasts the price 250 ms to 
                              "Fewer pick-offs, but the forecast must arrive in time"], size=15, bullet=True, space=8)
 picture(s, FIG / "adverse.png", 6.95, 1.45, w=5.9, caption="Naive maker on QQQ (untouched day): the 0.42¢ half-spread is lost within ~10 ms")
 
-# ============================================================================================ 4 DeepLOB: the input
+# ============================================================================================ 4 DeepLOB: what it is and how it reads the book
 s = new_slide("DeepLOB: reading the order book", "Step one: reproduce Zhang, Zohren & Roberts (2019), the standard deep model for this task", "DeepLOB")
-picture(s, FIG / "deeplob_input.png", 0.5, 1.4, w=6.4)
-text(s, 7.3, 1.6, 5.55, 0.35, "In", size=17, bold=True, color=NAVY)
-text(s, 7.3, 2.05, 5.55, 1.3, ["The last 100 book updates", "Top 10 levels: price and size, ask and bid = 40 numbers each",
-                               "A 100 × 40 'image' of the book"], size=15, bullet=True, space=6)
-text(s, 7.3, 3.7, 5.55, 0.35, "Out", size=17, bold=True, color=NAVY)
-text(s, 7.3, 4.15, 5.55, 1.2, ["P(the next mid-price move is up)", "Horizon: the next change of the mid-price"], size=15, bullet=True, space=6)
-footnote(s, "The paper predicts k updates ahead on its benchmark (FI-2010); on Nasdaq we predict the next mid-price change. 61,490 weights.")
-
-# ============================================================================================ 4b DeepLOB: how it reads the book
-s = new_slide("How DeepLOB reads the book", "Convolutions summarise the whole book; the LSTM reads its history", "DeepLOB")
 picture(s, FIG / "deeplob_zoom.png", 0.5, 1.3, w=5.5)
-text(s, 6.9, 1.7, 5.95, 3.0, ["1×2, stride 2: merges each quote's price and size. Same information, half the width",
-                              "Stacked convolutions (1×2 → 1×2 → 1×10) combine information across the whole order book",
-                              "The result feeds an LSTM, which reads the last 100 updates in order"], size=17, bullet=True, space=12)
+text(s, 6.9, 1.55, 5.95, 3.2, [[("In: ", {"bold": True, "color": NAVY}), ("last 100 book updates × 40 numbers (price and size, 10 levels, both sides)", {})],
+                               [("Out: ", {"bold": True, "color": NAVY}), ("P(next mid-price move is up)", {})],
+                               "1×2, stride 2: merges each quote's price and size. Same information, half the width",
+                               "Stacked convolutions (1×2 → 1×2 → 1×10) combine information across the whole book; an LSTM reads the last 100 updates"],
+     size=16, bullet=True, space=10)
 picture(s, FIG / "deeplob_steps.png", 1.4, 4.85, w=10.5)
 
 # ============================================================================================ 5 DeepLOB results
