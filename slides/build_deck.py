@@ -217,12 +217,11 @@ text(s, 7.3, 4.15, 5.55, 1.2, ["P(the next mid-price move is up)", "Horizon: the
 footnote(s, "The paper predicts k updates ahead on its benchmark (FI-2010); on Nasdaq we predict the next mid-price change. 61,490 weights.")
 
 # ============================================================================================ 4b DeepLOB: how it reads the book
-s = new_slide("How DeepLOB reads the book", "Each layer summarises the book a bit more, then an LSTM reads the history", "DeepLOB")
+s = new_slide("How DeepLOB reads the book", "Convolutions summarise the whole book; the LSTM reads its history", "DeepLOB")
 picture(s, FIG / "deeplob_zoom.png", 0.5, 1.3, w=5.5)
-text(s, 7.0, 1.55, 5.85, 3.2, ["A convolution is a small set of weights slid over the input, the same weights everywhere",
-                               "Conv 1 → 2 → 3 each merge neighbours: price with size, then ask with bid, then all levels",
-                               "Every conv block also has 4×1 kernels: mix 4 neighbouring updates in time",
-                               "The LSTM then reads the 100 updates in order: its look-back is the last 100 updates"], size=14, bullet=True, space=8)
+text(s, 6.9, 1.7, 5.95, 3.0, ["1×2, stride 2: merges each quote's price and size. Same information, half the width",
+                              "Stacked convolutions (1×2 → 1×2 → 1×10) combine information across the whole order book",
+                              "The result feeds an LSTM, which reads the last 100 updates in order"], size=17, bullet=True, space=12)
 picture(s, FIG / "deeplob_steps.png", 1.4, 4.85, w=10.5)
 
 # ============================================================================================ 5 DeepLOB results
@@ -275,22 +274,14 @@ def cards(s, items, cols, y0=1.5, w=None, h=1.6, gap=0.33):
         text(s, x + 0.15, y + 0.42, w - 0.3, h - 0.65, how, size=13)
         text(s, x + 0.15, y + h - 0.12, w - 0.3, 0.38, res, size=14, bold=True, color=col)
 
-s = new_slide("Distillation methods", "Different ways for the student to learn from the teacher. Gain in accuracy points (Mini-DeepLOB, test day)", "Methods")
-cards(s, [("Soft labels (Hinton 2015)", "Train on the teacher's probability mixed 50/50 with the real outcome. The baseline method", "+0.4 vs no teacher", GREEN),
-          ("Teacher-labelled extra data", "Let the teacher label 1.8M extra book updates we had no labels for; train the student on them too", "+0.26 more: best (66.7%)", GREEN),
-          ("Copy the teacher's features (FitNets)", "Also match DeepLOB's internal LSTM state, not just its output (DistilBERT does this with hidden states)", "+0.12 more", GREEN),
-          ("Temperature", "Soften the teacher's probabilities (τ = 4) so small differences count more", "≈ 0", MUTED),
-          ("Logit matching", "Match the teacher's raw scores (logits) with a squared-error loss instead of cross-entropy", "≈ 0", MUTED),
-          ("Born-again", "Use the trained student as the teacher for a second student", "≈ 0", MUTED)], cols=3, h=1.85)
-footnote(s, "Mean of 3 seeds. Methods after the first are measured against standard soft-label distillation. Feature MLP: same pattern, smaller gains.")
-
-# ============================================================================================ 9 compression
-s = new_slide("Compression: smaller still", "Cut weights and precision after distillation, and check what accuracy it costs", "Methods")
-cards(s, [("Lottery-ticket pruning", "Remove the 20% smallest weights, rewind to early training, retrain; repeat", "17-21% of weights keep full accuracy", GREEN),
-          ("int8 quantisation", "Store weights as 8-bit integers instead of 32-bit floats (clip the first layer)", "≤ 0.07 points; with pruning 1.5 → 0.6 µs", GREEN),
-          ("Prune, then distil (Minitron, 2024)", "Prune in one shot, then fine-tune on the unpruned model's outputs", "+0.04-0.14 vs real labels; below lottery ticket", GOLD),
-          ("Quantisation-aware training + distillation", "Train with the integer rounding in the loop, with the teacher's labels", "no gain at int8; int4 costs 1.4-2.8 points", MUTED)], cols=2, h=1.75)
-footnote(s, "Frankle & Carbin (2019); Sreenivas et al. (NVIDIA, 2024). Accuracy on the test day, 3 seeds; latency in plain C, one CPU core.")
+s = new_slide("Methods that mattered", "Distillation and compression methods, gain in accuracy points (Mini-DeepLOB, test day)", "Methods")
+cards(s, [("Soft labels (Hinton 2015)", "Train on the teacher's probability mixed 50/50 with the real outcome", "+0.4 vs no teacher", GREEN),
+          ("Teacher-labelled extra data", "The teacher labels 1.8M extra book updates; the student trains on them too", "+0.26 more: best (66.7%)", GREEN),
+          ("Copy the teacher's features (FitNets)", "Also match DeepLOB's internal LSTM state, not just its output", "+0.12 more", GREEN),
+          ("Lottery-ticket pruning", "Remove the smallest 20% of weights, rewind, retrain; repeat", "17-21% of weights keep full accuracy", GREEN),
+          ("int8 weights", "8-bit integers instead of 32-bit floats (clip the first layer)", "≤ 0.07 points; with pruning 0.6 µs", GREEN),
+          ("Quantisation-aware training + distillation", "Train with the integer rounding in the loop", "no gain at int8; int4 costs 1.4-2.8", RED)], cols=3, h=1.55)
+footnote(s, "Also tried, no gain: temperature, logit matching, born-again students, distilling into small trees, prune-then-distil (Minitron). Mean of 3 seeds.", y=6.75)
 
 # ============================================================================================ 10 students vs DeepLOB
 s = new_slide("Distilled students vs DeepLOB", "Same accuracy as the teachers at about 1/1,000 of DeepLOB's time per forecast", "Results")
@@ -319,10 +310,9 @@ footnote(s, "Fills from real displayed trades, front of the queue, 100-share lot
 # ============================================================================================ 12 small model limits
 def nasdaq_column(s, x, w):
     header_bar(s, x, 1.5, w, "Nasdaq order book (this project)")
-    text(s, x, 1.95, w, 3.4, ["DeepLOB: only 61k weights, little to compress or distil away",
-                              "Trained on 3 days of one market regime",
-                              "Trees (LightGBM) are just as accurate, and not yet optimised: 27 µs is a Python call, compiled trees would be far faster",
-                              "Bigger deep models would likely just overfit: not enough days to pay off"], size=15, bullet=True, space=8)
+    text(s, x, 1.95, w, 2.4, ["Only 61k weights to distil",
+                              "Only 3 days of training data: can't go bigger",
+                              "So LightGBM (trees) is just as good"], size=17, bullet=True, space=10)
 
 if not (PRIV / "kalshi_slides.py").exists():
     s = new_slide("A 60k-weight model leaves little to tune", "Small teacher, little data: not much for fancier methods to add", "Distillation")
