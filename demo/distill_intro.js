@@ -473,7 +473,7 @@
   const now = () => performance.now() / 1000;
   function loop() {
     const r = size(); ctx.clearRect(0, 0, r.width, r.height);
-    scene.draw(r, now() - t0 + (S.offset || 0));
+    scene.draw(r, now() - t0 + (S.offset || 0), ctx, panel);
     raf = requestAnimationFrame(loop);
   }
   window.INTRO = {
@@ -482,8 +482,12 @@
     start(k, canvas, panelEl) {
       window.INTRO.stop();
       cv = canvas; ctx = cv.getContext("2d"); panel = panelEl; scene = SCENES[k]; t0 = 0;
-      scene.init(); raf = requestAnimationFrame(loop);
+      scene.init(panel, ctx); raf = requestAnimationFrame(loop);
     },
+    // extension hook: extra scenes (e.g. a private one) register here and reuse the drawing helpers
+    register(k, sc) { SCENES[k] = sc; },
+    has: k => !!SCENES[k],
+    h: { text: (...a) => text(...a), rrect: (...a) => rrect(...a), arrow: (...a) => arrow(...a), COL, FONT },
     stop() { if (raf) cancelAnimationFrame(raf); raf = null; },
   };
 })();

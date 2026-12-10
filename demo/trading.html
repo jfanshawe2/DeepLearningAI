@@ -97,6 +97,8 @@
 <script src="trading_data_real.js"></script>
 <script src="distill_data.js"></script>
 <script src="distill_intro.js"></script>
+<script src="private/kalshi_live_data.js"></script><!-- private, git-ignored: optional extra scene -->
+<script src="private/kalshi_live.js"></script>
 <script>
 (() => {
   const D = window.TRADE_DATA;
@@ -141,6 +143,11 @@
   let act = 1, t = 0, playing = false, last = null, speed = 6;
 
   const ORDER = ["A", "B", "C", "D", "E", 1, 2, 3, 4];
+  if (INTRO.has("K")) {   // optional private scene: add it to the nav and the arrow-key order
+    const nav = $("acts");
+    nav.insertAdjacentHTML("beforeend", '<span class="grp">Kalshi</span><button data-act="K">K · Live replay</button>');
+    ORDER.push("K");
+  }
   function setAct(a) {
     if (typeof a === "string" && isNaN(+a)) {
       act = a; playing = false;
@@ -358,7 +365,7 @@
     const i = ORDER.indexOf(act);
     if (e.key === " ") { e.preventDefault(); if (typeof act !== "string") $("play").click(); }
     else if ("1234".includes(e.key) && e.key.length === 1) setAct(+e.key);
-    else if ("abcde".includes(e.key.toLowerCase()) && e.key.length === 1) setAct(e.key.toUpperCase());
+    else if ("abcdek".includes(e.key.toLowerCase()) && e.key.length === 1 && (e.key.toLowerCase() !== "k" || INTRO.has("K"))) setAct(e.key.toUpperCase());
     else if (e.key === "ArrowRight" && i < ORDER.length - 1) setAct(ORDER[i + 1]);
     else if (e.key === "ArrowLeft" && i > 0) setAct(ORDER[i - 1]);
     else if (e.key === "r") $("restart").click();

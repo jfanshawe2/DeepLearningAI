@@ -46,3 +46,6 @@ slides/private/
 slides/*.pptx
 slides/*.pdf
 slides/preview/
+
+# Kalshi live replay (private project data and scene)
+demo/private/
