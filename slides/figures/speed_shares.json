@@ -1,0 +1,9 @@
+{
+ "Feature MLP (C)": 0.19,
+ "Mini-DeepLOB (C)": 0.61,
+ "LightGBM": 8.31,
+ "DeepLOB, ONNX": 28.85,
+ "DeepLOB, PyTorch": 38.98,
+ "Feature MLP, pruned + int8 (C)": 0.1,
+ "Mini-DeepLOB, pruned + int8 (C)": 0.2
+}

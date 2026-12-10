@@ -106,6 +106,13 @@ def speed():
     marks = [("Feature MLP (C)", cl["mlp"]["p50_ns"] / 1e6, "#2E75B6"), ("Mini-DeepLOB (C)", cl["raw_conv"]["p50_ns"] / 1e6, GOLD),
              ("LightGBM", lat["lgbm"]["cpu1_python_predict"]["p50"] / 1e3, GREEN),
              ("DeepLOB, ONNX", lat["deeplob"]["best_cpu_optimised"]["p50"] / 1e3, "#E07B78"), ("DeepLOB, PyTorch", lat["deeplob"]["cpu1_eager"]["p50"] / 1e3, RED)]
+    allm = marks + [("Feature MLP, pruned + int8 (C)", 0.23e-3, None), ("Mini-DeepLOB, pruned + int8 (C)", 0.58e-3, None)]
+    (OUT / "speed_shares.json").write_text(json.dumps({n: round(100 * np.searchsorted(dt, ms) / len(dt), 2) for n, ms, _ in allm}, indent=1))
+    for variant, mk_ in (("speed", marks), ("speed_deeplob", [m for m in marks if m[0] == "DeepLOB, PyTorch"])):
+        _speed_plot(dt, mk_, variant)
+
+
+def _speed_plot(dt, marks, fname):
     fig, ax = plt.subplots(figsize=(6.6, 4.0), dpi=200)
     y = np.arange(1, len(dt) + 1) / len(dt)
     idx = np.unique(np.geomspace(1, len(dt), 2000).astype(int)) - 1
@@ -123,8 +130,8 @@ def speed():
     ax.set_title(f"{100 * np.searchsorted(dt, 1.0) / len(dt):.0f}% of price moves come within 1 ms", loc="left", fontsize=13, color=NAVY)
     style(ax)
     fig.tight_layout()
-    fig.savefig(OUT / "speed.png")
-    print("wrote speed.png")
+    fig.savefig(OUT / f"{fname}.png")
+    print(f"wrote {fname}.png")
 
 
 # ------------------------------------------------------------------------------------------------ deeplob input + architecture
@@ -232,9 +239,6 @@ def book():
                 arrowprops=dict(arrowstyle="->", color=RED))
     ax.annotate("best bid $100.00:\nhighest price anyone will buy at", xy=(400, 100.0), xytext=(1330, 99.982), fontsize=11, color=GREEN,
                 arrowprops=dict(arrowstyle="->", color=GREEN))
-    ax.annotate("", xy=(-60, 100.01), xytext=(-60, 100.0), annotation_clip=False, arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.6))
-    ax.text(2290, 100.0062, "spread = 1¢,  mid = $100.005", ha="right", va="bottom", fontsize=12, color=NAVY, fontweight="bold")
-    ax.axhline(100.005, color=NAVY, lw=1, ls="--")
     ax.text(1330, 100.047, "SELL orders (asks)", fontsize=13, color=RED, fontweight="bold", va="center")
     ax.text(1330, 99.962, "BUY orders (bids)", fontsize=13, color=GREEN, fontweight="bold", va="center")
     fig.tight_layout(); fig.savefig(OUT / "book.png"); print("wrote book.png")
@@ -270,6 +274,47 @@ def pnl4day():
     ax.set_ylabel("cumulative PnL ($ thousands)")
     ax.legend(loc="upper left", fontsize=9, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
     fig.tight_layout(); fig.savefig(OUT / "pnl4day.png"); print("wrote pnl4day.png")
+
+
+# ------------------------------------------------------------------------------------------------ DeepLOB explained: one convolution, then the pipeline
+def deeplob_explain():
+    from matplotlib.patches import FancyBboxPatch, Rectangle
+    # (a) one 1x2 convolution, blown up
+    fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=200); ax.axis("off"); ax.set_xlim(0, 64); ax.set_ylim(0, 40)
+    rows = ["ask price", "ask size", "bid price", "bid size", "ask price", "ask size", "bid price", "bid size"]
+    T = 6
+    for r, lab in enumerate(rows):
+        y = 34 - r * 3.6
+        ax.text(10.5, y + 1.5, lab + ("  (level 1)" if r == 0 else "  (level 2)" if r == 4 else ""), ha="right", va="center", fontsize=8.5, color=MUTED)
+        for t in range(T):
+            fc = "#F4CCCC" if "ask" in lab else "#D9EAD3"
+            ax.add_patch(Rectangle((11.5 + t * 3.6, y), 3.3, 3.3, fc=fc, ec="white"))
+    ax.add_patch(Rectangle((11.5 + 3 * 3.6 - 0.25, 34 - 1 * 3.6 - 0.25), 3.8, 7.1, fill=False, ec=ORANGE, lw=3))
+    ax.text(11.5 + 3 * 3.6 + 1.65, 39.2, "1×2 kernel", ha="center", fontsize=10, color=ORANGE, fontweight="bold")
+    ax.annotate("", xy=(11.5 + 6 * 3.6 + 0.5, 6.5), xytext=(11.5, 6.5), arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.5))
+    ax.text(11.5 + 3 * 3.6, 4.2, "same weights slide across all 100 updates (time)", ha="center", fontsize=9, color=MUTED)
+    ax.annotate("", xy=(44, 30), xytext=(34.5, 32.5), arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=2))
+    ax.text(45, 33, "w₁ · price + w₂ · size", fontsize=11, color=INK, fontweight="bold")
+    ax.text(45, 29.3, "one number per quote:\n'how much is offered, where'", fontsize=9.5, color=MUTED, va="top")
+    ax.text(45, 20, "steps 2 down (stride 2):\n40 book numbers → 20", fontsize=9.5, color=INK, va="top")
+    ax.text(45, 13, "32 different kernels\n= 32 learned summaries", fontsize=9.5, color=INK, va="top")
+    ax.set_title("One convolution, zoomed in", loc="left", fontsize=12, color=NAVY, pad=16)
+    fig.tight_layout(); fig.savefig(OUT / "deeplob_zoom.png")
+    # (b) the pipeline with what each stage sees
+    fig, bx = plt.subplots(figsize=(12.2, 2.9), dpi=200); bx.axis("off"); bx.set_xlim(0, 122); bx.set_ylim(0, 30)
+    st = [("Input", "100 updates\n× 40 numbers", "#595959"), ("Conv 1", "price + size\nof each quote\n→ 100 × 20", NAVY),
+          ("Conv 2", "ask + bid\nof each level\n→ 100 × 10", NAVY), ("Conv 3", "all 10 levels\ntogether\n→ 100 × 1", NAVY),
+          ("Inception", "patterns over\n3 and 5 updates\nin parallel", BLUE), ("LSTM", "reads the 100\nupdates in order\n(memory)", "#7F6000"),
+          ("Output", "P(next move\nis up)", "#843C0C")]
+    for k, (a_, b_, c) in enumerate(st):
+        x = 0.5 + k * 17.4
+        bx.add_patch(FancyBboxPatch((x, 1.5), 14.6, 26, boxstyle="round,pad=0.3,rounding_size=2", fc=c, ec=c))
+        bx.text(x + 7.3, 23.5, a_, ha="center", va="center", color="white", fontsize=13, fontweight="bold")
+        bx.text(x + 7.3, 11.5, b_, ha="center", va="center", color="white", fontsize=10.5, linespacing=1.35)
+        if k < len(st) - 1:
+            bx.annotate("", xy=(x + 17.3, 14.5), xytext=(x + 15.2, 14.5), arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=1.8))
+    fig.tight_layout(pad=0.1); fig.savefig(OUT / "deeplob_steps.png")
+    print("wrote deeplob_zoom.png, deeplob_steps.png")
 
 
 if __name__ == "__main__":

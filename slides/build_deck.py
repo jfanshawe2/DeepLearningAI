@@ -184,43 +184,46 @@ picture(s, FIG / "race_final.png", 7.4, 1.6, w=5.6, caption="Replayed market mak
 text(s, 12.4, 7.05, 0.6, 0.3, "1", size=10, color=FAINT, align=PP_ALIGN.RIGHT)
 
 # ============================================================================================ 2 the order book
-s = new_slide("How a market maker makes money", "The order book, the bid and the ask, and the spread", "Background")
+s = new_slide("How a market maker makes money", "The order book: resting buy orders (bids) and sell orders (asks)", "Background")
 picture(s, FIG / "book.png", 0.5, 1.4, w=6.4, caption="An order book (illustrative prices)")
-text(s, 7.3, 1.5, 5.55, 0.32, "Reading the book", size=16, bold=True, color=NAVY)
-text(s, 7.3, 1.95, 5.55, 2.4, ["Everyone who wants to trade later leaves a resting order: buy orders (bids) below, sell orders (asks) above",
-                               "Bid: the best price you can sell at right now. Ask: the best price you can buy at",
-                               "Spread: the gap between them. Mid-price: halfway between"], size=14, bullet=True)
-text(s, 7.3, 3.85, 5.55, 0.32, "What a market maker does", size=16, bold=True, color=NAVY)
-text(s, 7.3, 4.3, 5.55, 1.2, ["Posts both a bid and an ask, and waits to be traded with",
-                              "Buy at $100.00, sell at $100.01: it earns the spread for providing liquidity"], size=14, bullet=True)
-box(s, 7.3, 5.55, 5.55, 0.95, PANEL)
-text(s, 7.5, 5.66, 5.2, 0.8, [[("Naive expectation: ", {"bold": True, "color": NAVY}), ("profit per share traded = E[V] = half the spread", {"bold": True})]], size=15)
+text(s, 7.3, 1.6, 5.55, 3.2, ["Bid: best price to sell at now",
+                              "Ask: best price to buy at now",
+                              "Spread = ask − bid",
+                              "Market makers post both a bid and an ask, hoping to earn the spread"], size=18, bullet=True, space=10)
+box(s, 7.3, 5.0, 5.55, 0.95, PANEL)
+text(s, 7.5, 5.11, 5.2, 0.8, [[("Naive expectation: ", {"bold": True, "color": NAVY}), ("profit per share = E[V] = half the spread", {"bold": True})]], size=16)
 
 # ============================================================================================ 3 adverse selection
 s = new_slide("Why market makers get picked off", "Adverse selection: you get filled exactly when the price is about to move against you", "Background")
-flow(s, 0.5, 1.5, [("New information", "e.g. a large buyer appears: the price is about to rise", "5B4A8F"),
-                   ("Others react first", "Faster traders buy from our old, too-cheap ask", "8B2E2C"),
-                   ("We get run over", "We sold just before the price went up", RED)], w=1.85, h=1.45, gap=0.33)
-text(s, 0.5, 3.2, 6.2, 0.9, [[("E[profit | filled] = half-spread − E[adverse move | filled]", {"bold": True, "size": 16, "color": NAVY})],
-                              "Being late means our quote is stale, and stale quotes get picked off."], size=13)
-box(s, 0.5, 4.3, 6.2, 2.15, PANEL)
-text(s, 0.7, 4.4, 5.8, 2.0, [[("The fix: predict slightly ahead. ", {"bold": True, "color": NAVY})],
-                              [("A deep learning model forecasts the price 250 ms to 1 s ahead from the order book.", {})],
-                              [("We move (skew) or pull our quotes to where the price is going, so we are picked off less "
-                                "and are no longer only racing on speed.", {})],
-                              [("But the forecast has to arrive before the move.", {"bold": True})]], size=14)
-picture(s, FIG / "adverse.png", 6.95, 1.45, w=5.9, caption="Naive maker (always quoting) on QQQ, untouched day: the 0.42¢ half-spread is lost within ~10 ms of each fill")
-footnote(s, "Fills from real displayed trades, front of the queue, 1-lot quotes at the best bid and ask; price move measured at the mid.")
+flow(s, 0.5, 1.5, [("New information", "e.g. a big buyer: price about to rise", "5B4A8F"),
+                   ("Others react first", "Faster traders buy our stale ask", "8B2E2C"),
+                   ("We get run over", "We sold just before the rise", RED)], w=1.85, h=1.3, gap=0.33)
+text(s, 0.5, 3.05, 6.2, 0.5, [[("E[profit | filled] = half-spread − E[adverse move | filled]", {"bold": True, "color": NAVY})]], size=16)
+box(s, 0.5, 3.85, 6.2, 2.3, PANEL)
+text(s, 0.7, 3.95, 5.8, 0.4, "The fix: predict slightly ahead", size=17, bold=True, color=NAVY)
+text(s, 0.7, 4.5, 5.8, 1.6, ["Deep learning model forecasts the price 250 ms to 1 s ahead",
+                             "Move (skew) or pull quotes before the move",
+                             "Fewer pick-offs, but the forecast must arrive in time"], size=15, bullet=True, space=8)
+picture(s, FIG / "adverse.png", 6.95, 1.45, w=5.9, caption="Naive maker on QQQ (untouched day): the 0.42¢ half-spread is lost within ~10 ms")
 
-# ============================================================================================ 4 DeepLOB: what it is
+# ============================================================================================ 4 DeepLOB: the input
 s = new_slide("DeepLOB: reading the order book", "Step one: reproduce Zhang, Zohren & Roberts (2019), the standard deep model for this task", "DeepLOB")
-picture(s, FIG / "deeplob_input.png", 0.5, 1.4, w=5.9)
-flow(s, 6.75, 1.45, [("In", "Last 100 book updates × 10 levels × price and size, both sides: a 100 × 40 'image'", NAVY),
-                     ("Out", "P(mid-price goes up) at a horizon ahead: the next mid move", "7F6000")], w=2.85, h=1.35, gap=0.4)
-text(s, 6.75, 3.0, 6.1, 1.6, ["Convolutions combine each level's price and size, then bid against ask, then all 10 levels",
-                              "An LSTM reads the 100 steps in order, a softmax gives up / down"], size=13, bullet=True)
-picture(s, FIG / "deeplob_arch.png", 6.7, 4.2, w=6.15)
-footnote(s, "Horizon: the paper predicts k updates ahead on FI-2010; on Nasdaq we predict the direction of the next mid-price change, in event time. 61,490 weights.")
+picture(s, FIG / "deeplob_input.png", 0.5, 1.4, w=6.4)
+text(s, 7.3, 1.6, 5.55, 0.35, "In", size=17, bold=True, color=NAVY)
+text(s, 7.3, 2.05, 5.55, 1.3, ["The last 100 book updates", "Top 10 levels: price and size, ask and bid = 40 numbers each",
+                               "A 100 × 40 'image' of the book"], size=15, bullet=True, space=6)
+text(s, 7.3, 3.7, 5.55, 0.35, "Out", size=17, bold=True, color=NAVY)
+text(s, 7.3, 4.15, 5.55, 1.2, ["P(the next mid-price move is up)", "Horizon: the next change of the mid-price"], size=15, bullet=True, space=6)
+footnote(s, "The paper predicts k updates ahead on its benchmark (FI-2010); on Nasdaq we predict the next mid-price change. 61,490 weights.")
+
+# ============================================================================================ 4b DeepLOB: how it reads the book
+s = new_slide("How DeepLOB reads the book", "Each layer summarises the book a bit more, then an LSTM reads the history", "DeepLOB")
+picture(s, FIG / "deeplob_zoom.png", 0.5, 1.3, w=5.5)
+text(s, 7.0, 1.55, 5.85, 3.2, ["A convolution is a small set of weights slid over the input, the same weights everywhere",
+                               "Conv 1 → 2 → 3 each merge neighbours: price with size, then ask with bid, then all levels",
+                               "Every conv block also has 4×1 kernels: mix 4 neighbouring updates in time",
+                               "The LSTM then reads the 100 updates in order: its look-back is the last 100 updates"], size=14, bullet=True, space=8)
+picture(s, FIG / "deeplob_steps.png", 1.4, 4.85, w=10.5)
 
 # ============================================================================================ 5 DeepLOB results
 s = new_slide("DeepLOB results", "Reproduced on the paper's benchmark, then re-trained on Nasdaq order books", "DeepLOB")
@@ -238,34 +241,29 @@ stat(s, 4.72, 4.75, 3.9, "1.76 ms", "per DeepLOB forecast on one CPU core", colo
 stat(s, 8.94, 4.75, 3.9, "2.4M", "training examples")
 
 # ============================================================================================ 6 speed
-s = new_slide("DeepLOB is too slow to trade", "On over a third of moves, the price has already moved before DeepLOB answers", "Speed")
-picture(s, FIG / "speed.png", 0.5, 1.45, w=6.9)
-text(s, 7.75, 1.5, 5.1, 2.6, ["35% of mid-price moves come within 1 ms of a book update, and they are the most predictable ones (80% accuracy)",
-                              "DeepLOB needs 1.76 ms: 39% of moves are gone before it answers",
-                              "Its forecast arrives after the fast traders have already picked off our stale quote"], size=14, bullet=True)
-box(s, 7.75, 4.4, 5.1, 1.75, PANEL)
-text(s, 7.95, 4.52, 4.7, 1.55, [[("Question: ", {"bold": True, "color": NAVY}),
-                                 ("can a tiny student copy the slow teacher, keep its accuracy, and answer in microseconds?", {})],
-                                [("That is knowledge distillation.", {"bold": True, "color": NAVY})]], size=15)
-footnote(s, "Time to the next mid move: all book updates on Dec 16-18 2025 (QQQ, PYPL, NVDA). Latency: one forecast at a time, one CPU core (Apple M1 Max).")
+s = new_slide("DeepLOB is too slow to trade", "On 39% of moves, the price has already moved before DeepLOB answers", "Speed")
+picture(s, FIG / "speed_deeplob.png", 0.5, 1.45, w=6.9)
+text(s, 7.75, 1.6, 5.1, 2.6, ["35% of moves come within 1 ms of a book update",
+                              "DeepLOB takes 1.76 ms",
+                              "39% of moves already gone: our quote is picked off first"], size=17, bullet=True, space=10)
+box(s, 7.75, 4.3, 5.1, 1.3, PANEL)
+text(s, 7.95, 4.42, 4.7, 1.1, [[("→ Distillation: ", {"bold": True, "color": NAVY}),
+                                ("a tiny student that copies DeepLOB and answers in microseconds", {})]], size=16)
+footnote(s, "Time to the next mid move: all book updates on Dec 16-18 2025 (QQQ, PYPL, NVDA). Latency: one forecast at a time, one CPU core.")
 
 # ============================================================================================ 7 distillation
-s = new_slide("Knowledge distillation", "Train a small, fast student on the teacher's probabilities as well as the real outcomes", "Method")
-flow(s, 0.5, 1.5, [("Teacher (slow)", "DeepLOB: 61k weights, 1.76 ms. Accurate but too slow", "8B2E2C"),
-                   ("Soft label", "P(up) = 0.68 for this book state, instead of a noisy 1 or 0", "5B4A8F"),
-                   ("Student (fast)", "Learns from both the real outcome and the teacher", "7F6000"),
-                   ("Deploy", "Plain C code: 0.5-1.5 µs per forecast", NAVY)], w=2.75, h=1.2, gap=0.42)
-text(s, 0.5, 2.95, 12.3, 0.45, [[("Loss:  L = α · CE(y, p_student) + (1 − α) · CE(p_teacher, p_student),   α = 0.5", {"bold": True, "color": NAVY})]], size=17)
-text(s, 0.5, 3.45, 12.3, 1.1, ["CE is cross-entropy (log loss), the usual classification loss: CE(q, p) = −[q log p + (1 − q) log(1 − p)]. Not L1 / L2 / MSE",
-                               "First term: student vs the real outcome y (0 or 1). Second term: student vs the teacher's probability",
-                               "α = 0.5 weights them equally; chosen on the validation day (teacher only, α = 0, was worse)"], size=13, bullet=True)
-header_bar(s, 0.5, 4.75, 6.0, "Student 1: Feature MLP")
-text(s, 0.5, 5.15, 6.0, 1.3, ["34 hand-made order-flow features (queue imbalance, recent order flow, spread, ...)",
-                              "Two small layers: 4,654 weights, 0.49 µs"], size=13, bullet=True)
-header_bar(s, 6.83, 4.75, 6.0, "Student 2: Mini-DeepLOB")
-text(s, 6.83, 5.15, 6.0, 1.3, ["A tiny DeepLOB: small convolutions over the last 10 updates × top 5 levels, plus the features",
-                               "8,414 weights (DeepLOB: 61,490), 1.53 µs"], size=13, bullet=True)
-footnote(s, "Hinton, Vinyals & Dean (2015); Buciluă, Caruana & Niculescu-Mizil (2006). Teachers: DeepLOB and LightGBM; their average is used for Mini-DeepLOB.")
+s = new_slide("Knowledge distillation", "The student learns from the real outcomes and from the teacher's probabilities", "Method")
+box(s, 0.5, 1.5, 12.33, 1.0, PANEL)
+text(s, 0.7, 1.62, 11.9, 0.8, [[("L = α · CE(y, p_student) + (1 − α) · CE(p_teacher, p_student),   α = 0.5", {"bold": True, "color": NAVY})]], size=20,
+     anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.5, 2.75, 12.33, 1.3, ["CE = cross-entropy (log loss)",
+                                "y = real outcome (0 or 1, noisy); p_teacher = teacher's probability (cleaner)",
+                                "The teacher is only used in training: the student runs alone"], size=15, bullet=True, space=6)
+header_bar(s, 0.5, 4.35, 6.0, "Student 1: Feature MLP")
+text(s, 0.5, 4.8, 6.0, 1.3, ["34 hand-made order-flow features", "4,654 weights, 0.49 µs"], size=15, bullet=True, space=6)
+header_bar(s, 6.83, 4.35, 6.0, "Student 2: Mini-DeepLOB")
+text(s, 6.83, 4.8, 6.0, 1.3, ["A tiny DeepLOB: last 10 updates × top 5 levels + the features", "8,414 weights, 1.53 µs"], size=15, bullet=True, space=6)
+footnote(s, "Teachers: DeepLOB and LightGBM. Hinton, Vinyals & Dean (2015).")
 
 # ============================================================================================ 8 methods: what the student learns from
 def cards(s, items, cols, y0=1.5, w=None, h=1.6, gap=0.33):
@@ -296,18 +294,18 @@ footnote(s, "Frankle & Carbin (2019); Sreenivas et al. (NVIDIA, 2024). Accuracy 
 
 # ============================================================================================ 10 students vs DeepLOB
 s = new_slide("Distilled students vs DeepLOB", "Same accuracy as the teachers at about 1/1,000 of DeepLOB's time per forecast", "Results")
-table(s, 0.5, 1.4, 12.33, [["Model", "How it was trained", "Weights", "Test", "Untouched", "Time"],
-                           ["DeepLOB (teacher)", "The paper's model on the raw book", "61,490", "66.3%", "65.8%", "1,764 µs"],
-                           ["LightGBM (teacher)", "Gradient-boosted trees on the 34 features", "386 trees", "66.3%", "65.9%", "27 µs"],
-                           ["Feature MLP", "Real outcomes only", "4,654", "65.7%", "65.1%", "0.49 µs"],
-                           ["Feature MLP, distilled", "+ LightGBM's probabilities (soft labels)", "4,654", "66.2%", "65.7%", "0.49 µs"],
-                           ["Mini-DeepLOB", "Real outcomes only", "8,414", "66.1%", "–", "1.53 µs"],
-                           ["Mini-DeepLOB, distilled", "+ DeepLOB and LightGBM's average probability", "8,414", "66.5%", "65.8%", "1.53 µs"],
-                           ["Mini-DeepLOB, + extra teacher data", "+ 1.8M extra updates labelled by the teachers", "8,414", "66.7%", "66.2%", "1.53 µs"],
-                           ["Mini-DeepLOB, pruned + int8", "Fewer units per layer, then 8-bit weights", "< 8,414", "66.5%", "–", "0.58 µs"]],
-      col_w=[3.0, 4.43, 1.2, 1.1, 1.3, 1.3], size=12, h_row=0.3, bold_rows=(7,))
+table(s, 0.5, 1.4, 12.33, [["Model", "How it was trained", "Weights", "Test", "Untouched", "Time", "Moves gone"],
+                           ["DeepLOB (teacher)", "The paper's model on the raw book", "61,490", "66.3%", "65.8%", "1,764 µs", "39%"],
+                           ["LightGBM (teacher)", "Trees on the 34 features", "386 trees", "66.3%", "65.9%", "27 µs", "8.3%"],
+                           ["Feature MLP", "Real outcomes only", "4,654", "65.7%", "65.1%", "0.49 µs", "0.2%"],
+                           ["Feature MLP, distilled", "+ LightGBM's probabilities", "4,654", "66.2%", "65.7%", "0.49 µs", "0.2%"],
+                           ["Mini-DeepLOB", "Real outcomes only", "8,414", "66.1%", "–", "1.53 µs", "0.6%"],
+                           ["Mini-DeepLOB, distilled", "+ DeepLOB + LightGBM average", "8,414", "66.5%", "65.8%", "1.53 µs", "0.6%"],
+                           ["Mini-DeepLOB, + extra teacher data", "+ 1.8M teacher-labelled updates", "8,414", "66.7%", "66.2%", "1.53 µs", "0.6%"],
+                           ["Mini-DeepLOB, pruned + int8", "Fewer units, then 8-bit weights", "< 8,414", "66.5%", "–", "0.58 µs", "0.2%"]],
+      col_w=[3.0, 3.33, 1.1, 1.0, 1.25, 1.25, 1.4], size=12, h_row=0.3, bold_rows=(7,))
 picture(s, POSTER / "pareto.png", 1.3, 4.35, w=10.7)
-footnote(s, "Test day Dec 12; untouched days Dec 16-18 2025 + Jun 12 2026. Mean of 3 seeds. Time: one forecast, one CPU core.", y=6.95)
+footnote(s, "Test day Dec 12; untouched days Dec 16-18 2025 + Jun 12 2026. Mean of 3 seeds. Moves gone: share of mid moves that happen before the forecast arrives.", y=6.95)
 
 # ============================================================================================ 11 trading
 s = new_slide("Does the speed make money?", "Replayed market making on held-out days, each model acting after its own delay", "Trading")
@@ -319,14 +317,14 @@ text(s, 0.5, 5.05, 6.1, 1.6, ["Always quoting loses money (−$35.6k): adverse s
 footnote(s, "Fills from real displayed trades, front of the queue, 100-share lot, 1 s mark-out. Students beat random side (95% CI); vs DeepLOB within the noise of 4 days.", y=6.9)
 
 # ============================================================================================ 12 small model limits
-s = new_slide("A 60k-weight model leaves little to tune", "The teacher is small and data is plentiful, so there is little left for fancier methods to add", "Distillation")
-picture(s, POSTER / "distill_methods.png", 0.5, 1.4, w=7.4)
-text(s, 8.25, 1.5, 4.6, 3.0, ["DeepLOB has only 61k weights: little capacity to compress or distil away",
-                              "Every method lands within ~0.3 points; most within noise",
-                              "Distillation works by removing label noise, not by 'dark knowledge'"], size=14, bullet=True)
-box(s, 8.25, 4.0, 4.6, 1.0, PANEL)
-text(s, 8.45, 4.12, 4.2, 0.8, [[("So: ", {"bold": True, "color": NAVY}),
-                                ("try it on a much bigger model, a live trading ensemble.", {})]], size=15)
+s = new_slide("A 60k-weight model leaves little to tune", "Small teacher, little data: not much for fancier methods to add", "Distillation")
+stat(s, 0.5, 1.6, 3.9, "61k", "weights in DeepLOB: little to compress or distil away")
+stat(s, 4.72, 1.6, 3.9, "3 days", "of training data, one market regime", color=RED)
+stat(s, 8.94, 1.6, 3.9, "≤ 0.3", "accuracy points between the best and worst method", color=GOLD)
+text(s, 0.5, 3.3, 12.33, 1.6, ["A much bigger model would likely just overfit a few days of one regime",
+                               "Distillation helps by cleaning noisy labels, not with 'dark knowledge'"], size=17, bullet=True, space=10)
+box(s, 0.5, 4.75, 12.33, 1.0, PANEL)
+text(s, 0.7, 4.87, 11.9, 0.8, [[("So: ", {"bold": True, "color": NAVY}), ("try it on a much bigger model, a live trading ensemble.", {})]], size=18)
 
 # ============================================================================================ Kalshi section (private)
 if (PRIV / "kalshi_slides.py").exists():
@@ -341,7 +339,7 @@ s = new_slide("Conclusions", "Distil for speed when the signal decays faster tha
 header_bar(s, 0.5, 1.5, 3.9, "Nasdaq order book")
 text(s, 0.5, 1.95, 3.9, 3.0, ["Students keep DeepLOB's accuracy at ~1/1,000 of its latency",
                               "35% of moves come within 1 ms, so speed matters: students earn more than DeepLOB in the replay",
-                              "A small teacher with plenty of data leaves little for fancier distillation"], size=13, bullet=True)
+                              "A small teacher and a few days of data leave little for fancier distillation"], size=13, bullet=True)
 header_bar(s, 4.72, 1.5, 3.9, "Kalshi BTC ensemble")
 text(s, 4.72, 1.95, 3.9, 3.0, ["One 9M transformer keeps ~99% of a 36.6M-weight ensemble's forecast quality",
                                "But it trades worse: small forecast gaps matter in a competitive market",
