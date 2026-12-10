@@ -18,7 +18,7 @@
   const cfgOf = k => CF.find(c => c.key === k) || CF[0];
   const GW = K.fullday ? Object.assign({ step2: true, run: K.fullday.regular,
                                           rows: [["m1", "markout1", "Fill quality over 1 s: each fill closed out 1 s later (immediate pick-offs)"],
-                                                 ["skill", "closeout", "Fill quality over 10 s (skill P&L)"],
+                                                 ["skill", "closeout", "Fill quality over 10 s (10 s markout)"],
                                                  ["regular", "regular", "Settled P&L (both days shown: compounded in the readout)"]] }, K.fullday)
                        : { cfgs: CF, closeout: K.closeout, regular: K.regular, run: K.run, windows: K.windows };
   const GF = K.full ? Object.assign({ full: true }, K.full) : null;                                            // full days, ensemble vs student, no 1 ms cancels
@@ -322,22 +322,24 @@
       if (ri === 0 && GF) {                       // Step 1 P&L: ensemble vs student, full days, no 1 ms cancels
         const [e, st] = GF.cfgs.map(cf => cf.key), d0 = K.days[0], fin = (src, k, d) => src[`${k}/${d}`].final;
         const both = (src, k) => K.days.reduce((acc, d) => acc + fin(src, k, d), 0);
+        const comp = (src, k) => EQUITY * (K.days.reduce((acc, d) => acc * (1 + fin(src, k, d) / EQUITY), 1) - 1);
+        text("Live 5 ms system, full days (Nov 29: 85 markets, Nov 30: 96)", x + 24, y, { s: 12, c: COL.muted });
         const cx = [x + 24, x + 330, x + 470, x + 640];
-        text(GF.cfgs[0].label, cx[1], y, { w: 700, s: 14, c: GF.cfgs[0].color }); text(GF.cfgs[1].label, cx[2], y, { w: 700, s: 14, c: GF.cfgs[1].color });
+        y += 20; text(GF.cfgs[0].label, cx[1], y, { w: 700, s: 14, c: GF.cfgs[0].color }); text(GF.cfgs[1].label, cx[2], y, { w: 700, s: 14, c: GF.cfgs[1].color });
         const line = (lab, a_, b_, yy, strong) => { text(lab, cx[0], yy, { s: 14, c: strong ? "#fff" : COL.ink2, w: strong ? 650 : 400 });
           text(pct(a_), cx[1], yy, { w: 800, s: 15, c: "#fff" }); text(pct(b_), cx[2], yy, { w: 500, s: 15, c: COL.ink2 }); };
         const dn = d => d === "20261129" ? "Nov 29" : "Nov 30";
         let yy = y + 22;
-        for (const d of K.days) { line(`Skill P&L, ${dn(d)}`, fin(GF.closeout, e, d), fin(GF.closeout, st, d), yy); yy += 22; }
-        line("Skill P&L, both days", both(GF.closeout, e), both(GF.closeout, st), yy, true); yy += 22;
-        for (const d of K.days) { line(`Regular P&L, ${dn(d)}`, fin(GF.regular, e, d), fin(GF.regular, st, d), yy); yy += 22; }
-        line("Regular P&L, both days", both(GF.regular, e), both(GF.regular, st), yy); yy += 22;
+        for (const d of K.days) { line(`Fill quality 10 s, ${dn(d)}`, fin(GF.closeout, e, d), fin(GF.closeout, st, d), yy); yy += 22; }
+        line("Fill quality 10 s, both days (added)", both(GF.closeout, e), both(GF.closeout, st), yy, true); yy += 22;
+        for (const d of K.days) { line(`Settled, ${dn(d)}`, fin(GF.regular, e, d), fin(GF.regular, st, d), yy); yy += 22; }
+        line("Settled, both days (compounded)", comp(GF.regular, e), comp(GF.regular, st), yy, true); yy += 22;
         y = yy + 4;
       }
     });
     const F1 = K.full1ms;
     if (F1) {                       // Step 2 on the full Nov 29 at 1 ms (91 markets)
-      text(F1.f30 ? "Latest strategy (f30 exit gate). Nov 29 full day (91 markets); 2-day compounds with the Nov 30 morning (51)." : "Full Nov 29 at 1 ms (91 markets), ensemble joins in all three.", x + 24, y, { s: 12, c: COL.muted });
+      text(F1.f30 ? "1 ms recordings (a different, finer data set): Nov 29 full day (91 markets); 2-day compounds with the Nov 30 morning (51)." : "Full Nov 29 at 1 ms (91 markets), ensemble joins in all three.", x + 24, y, { s: 12, c: COL.muted });
       const cx = [x + 24, x + 370, x + 530, x + 690];
       y += 22;
       const hdr = F1.f30 ? ["Fill quality, 1 s", "Fill quality, 10 s", "Settled Nov 29", "2-day compounded"] : ["Fill quality, 1 s", "Fill quality, 10 s", "Settled P&L"];
@@ -416,12 +418,12 @@
     panel.querySelector("#kRead").innerHTML =
       `<div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">${G.full ? "Step 1 · full days, no 1 ms cancels" : (G.step2 ? (G.keyA === "NAT" ? "Step 2 · 5 ms vs native 1 ms" : "Step 2 · full Nov 29, 1 ms cancels") : "Step 2 · 1 ms windows, with 1 ms cancels")}</div>` +
       `<div style="font-size:13px;color:var(--muted)">${live ? `${live.day === "20261129" ? "Nov 29" : "Nov 30"} · ${fmtT(live.t)} ET · ${live.mk} markets settled` : ""}</div>` +
-      (G.rows && CF.length > 4 ? `<div class="kgrid" style="margin-top:8px;grid-template-columns:1.6fr ${"1fr ".repeat(G.rows.length)}"><span></span>${G.rows.map(([k_]) => `<b>${({ m1: "1 s", skill: "10 s", regular: "regular" })[k_]}</b>`).join("")}` +
+      (G.rows && CF.length > 4 ? `<div class="kgrid" style="margin-top:8px;grid-template-columns:1.6fr ${"1fr ".repeat(G.rows.length)}"><span></span>${G.rows.map(([k_]) => `<b>${({ m1: "1 s", skill: "10 s", regular: "settled" })[k_]}</b>`).join("")}` +
         CF.map(cf => `<span style="color:${cf.color};font-weight:${cf.key === G.keyA ? 800 : 400}">${cf.label}</span>` + G.rows.map(([k_]) => { const vs = days.map(d => (totals[`${k_}/${d}`] || {})[cf.key] || 0);
           const v = k_ === "regular" ? EQUITY * (vs.reduce((q, x) => q * (1 + x / EQUITY), 1) - 1) : vs.reduce((q, x) => q + x, 0); return `<b>${pct(v)}</b>`; }).join("")).join("") + `</div>` +
         `<div style="font-size:11px;color:var(--muted);margin-top:2px">${days.length > 1 ? "Nov 29 + Nov 30: markouts added, settled compounded (1 + a)(1 + b) − 1" : (days[0] === "20261129" ? "Nov 29" : "Nov 30")}</div>` + "<div style='display:none'>" : "") +
       `<div class="kgrid" style="margin-top:8px;grid-template-columns:1.1fr ${"1fr ".repeat(CF.length)}"><span></span>${CF.map(cf => `<b style="color:${cf.color}">${cf.label}</b>`).join("")}` +
-      (G.rows ? GD.flatMap(d => G.rows.map(([k_]) => row(`${d === "20261129" ? "Nov 29" : "Nov 30"} ${({ m1: "1 s", skill: "10 s", regular: "regular" })[k_]}`, `${k_}/${d}`))).join("")
+      (G.rows ? GD.flatMap(d => G.rows.map(([k_]) => row(`${d === "20261129" ? "Nov 29" : "Nov 30"} ${({ m1: "1 s", skill: "10 s", regular: "settled" })[k_]}`, `${k_}/${d}`))).join("")
               : row("Nov 29 skill", "skill/20261129") + row("Nov 29 regular", "regular/20261129") + row("Nov 30 skill", "skill/20261130") + row("Nov 30 regular", "regular/20261130")) + `</div>` +
       (G.rows && CF.length > 4 ? "</div>" : "") +
       (GD.length < 2 ? "" : `<button class="ibtn" id="kAll" style="margin-top:8px;width:100%">${S.showAll ? "Show Nov 29 only" : (G.full ? "Include Nov 30" : "Include the Nov 30 window (weak morning)")}</button>`) +
