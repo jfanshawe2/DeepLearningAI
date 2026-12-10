@@ -22,7 +22,10 @@ TEMPLATE = Path.home() / "Library/CloudStorage/OneDrive-Personal/Columbia Univer
 FIG, POSTER, PRIV = REPO / "slides" / "figures", REPO / "poster" / "figures", REPO / "slides" / "private"
 import sys
 STATIC = "--static" in sys.argv          # PDF version: animated GIFs replaced by their final frame
-OUT = REPO / "slides" / ("DistillationLearning_HFT_static.pptx" if STATIC else "DistillationLearning_HFT.pptx")
+PUBLIC = "--public" in sys.argv          # public version: no private Kalshi slides (one placeholder slide instead)
+OUT = REPO / "slides" / ("DistillationLearning_HFT_public.pptx" if PUBLIC else ("DistillationLearning_HFT_static.pptx" if STATIC else "DistillationLearning_HFT.pptx"))
+if PUBLIC:
+    STATIC = True
 
 NAVY, BLUE, LBLUE, ORANGE = "1F3864", "2E75B6", "9DC3E6", "F4B183"
 INK, MUTED, FAINT, PANEL, RULE, PALE = "262626", "595959", "8C8C8C", "F2F5FA", "D0D7E5", "D9E2F3"
@@ -298,17 +301,21 @@ def nasdaq_column(s, x, w):
                               "Only 3 days of training data: can't go bigger",
                               "So LightGBM (trees) is just as good"], size=17, bullet=True, space=10)
 
-if not (PRIV / "kalshi_slides.py").exists():
+HAVE_PRIV = (PRIV / "kalshi_slides.py").exists() and not PUBLIC
+if not HAVE_PRIV:
     s = new_slide("A 60k-weight model leaves little to tune", "Small teacher, little data: not much for fancier methods to add", "Distillation")
     nasdaq_column(s, 0.5, 12.33)
 
 # ============================================================================================ Kalshi section (private)
-if (PRIV / "kalshi_slides.py").exists():
+if HAVE_PRIV:
     sys.path.insert(0, str(PRIV))
     import kalshi_slides
     kalshi_slides.build(globals())
 else:
-    s = new_slide("Scaling up: a live trading ensemble", "Kalshi BTC section is built from private files (slides/private/), not in the public repo", "Kalshi BTC")
+    s = prs.slides.add_slide(LAYOUT); N[0] += 1
+    box(s, 0, 0, 13.333, 7.5, NAVY)
+    text(s, 0, 2.7, 13.333, 1.0, "Scaling up: Kalshi BTC live trading ensemble", size=40, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER)
+    text(s, 0, 3.8, 13.333, 0.6, "Shown live in the presentation from private data (not included in this repository)", size=20, color=PALE, align=PP_ALIGN.CENTER)
 
 # ============================================================================================ conclusions
 s = new_slide("Conclusions", "Distil for speed when the signal decays faster than the time you save", "Summary")
