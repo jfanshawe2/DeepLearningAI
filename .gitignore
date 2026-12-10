@@ -49,3 +49,8 @@ slides/preview/
 
 # Kalshi live replay (private project data and scene)
 demo/private/
+
+# demo: only the public Kalshi replay is published; the rest of demo/ stays local
+demo/*
+!demo/kalshi/
+!demo/README.md

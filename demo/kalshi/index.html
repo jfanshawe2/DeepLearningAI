@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalshi BTC: distilling a live trading ensemble</title>
+<style>
+  :root { --bg:#0e0f11; --panel:#16181b; --ink:#f1f0ec; --ink2:#b9b8b1; --muted:#7c7b76; --grid:#2a2c30; --accent:#3d8bfd; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  body { display:flex; flex-direction:column; }
+  header { padding:16px 26px 6px; }
+  h1 { margin:0; font-size:24px; font-weight:700; letter-spacing:-0.01em; }
+  #caption { padding:12px 26px 4px; font-size:19px; color:var(--ink); min-height:62px; }
+  #caption b { color:#fff; }
+  #caption .small { display:block; color:var(--ink2); font-size:14px; margin-top:3px; }
+  .stage { flex:1; display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:16px; padding:10px 26px 20px; min-height:0; }
+  .card { background:var(--panel); border:1px solid var(--grid); border-radius:12px; padding:12px 14px; min-width:0; min-height:0; display:flex; flex-direction:column; }
+  canvas { width:100%; flex:1; min-height:0; display:block; }
+  .board { display:flex; flex-direction:column; gap:8px; overflow:auto; }
+  .ibtn { font:inherit; font-size:14px; padding:8px 12px; border-radius:8px; border:1px solid var(--grid); background:#24272b; color:var(--ink); cursor:pointer; text-align:left; }
+  .ibtn:hover { border-color:var(--accent); }
+  .iinfo { color:var(--ink2); font-size:14px; line-height:1.5; margin-top:6px; }
+</style>
+</head>
+<body>
+<header><h1>Kalshi BTC: distilling a live trading ensemble</h1></header>
+<div id="caption"></div>
+<div class="stage">
+  <div class="card"><canvas id="main"></canvas></div>
+  <div class="card"><div class="board" id="board"></div></div>
+</div>
+<script src="engine.js"></script>
+<script src="kalshi_data.js"></script>
+<script src="kalshi_replay.js"></script>
+<script>
+  document.getElementById("caption").innerHTML = INTRO.caption("K");
+  INTRO.start("K", document.getElementById("main"), document.getElementById("board"));
+</script>
+</body>
+</html>

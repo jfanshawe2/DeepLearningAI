@@ -18,7 +18,7 @@ This repository reproduces DeepLOB and asks whether its predictive edge survives
 
 ## 2. Live Demo (optional)
 
-TODO: link to deployed demo and setup steps, if any.
+Kalshi BTC live-trading replay (the demo shown in the presentation): open `demo/kalshi/index.html` in Chrome. No install needed; see `demo/README.md`.
 
 ## 3. Chosen Result
 
@@ -44,7 +44,7 @@ TODO: link to deployed demo and setup steps, if any.
 | `code/sim/` | Latency-aware simulator (`latency_sim.py`), deadline-aware cascade (`cascade.py`), market-making PnL backtest (`pnl_backtest.py`) |
 | `code/compress/` | Lottery-ticket pruning (`prune.py`), int8 PTQ/QAT (`quant.py`) |
 | `code/runtime/` | Plain-C batch-1 runtime for the students, float32 and NEON int8 (`student_bench.c`, `bench.py`) |
-| `demo/` | Live demo: offline replay of model decisions with a latency slider (`index.html`) |
+| `demo/` | Live demo: Kalshi BTC live-trading replay (`demo/kalshi/index.html`) |
 | `code/run_overnight.sh` | Low-priority queue for the long GPU runs |
 | `code/analysis/` | Figures (`plot_baselines.py`, `plot_learning_curve.py`) |
 | `research/` | Literature notes and the implementation plan |
