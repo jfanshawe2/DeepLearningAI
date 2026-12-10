@@ -40,3 +40,9 @@ demo/trading_data_real.js
 
 # Course lecture slides (not ours to redistribute)
 Lecture Slides 3/
+
+# Slides: Kalshi (private project) assets and the full deck stay local unless Jack decides otherwise
+slides/private/
+slides/*.pptx
+slides/*.pdf
+slides/preview/
