@@ -317,14 +317,16 @@ text(s, 0.5, 5.05, 6.1, 1.6, ["Always quoting loses money (−$35.6k): adverse s
 footnote(s, "Fills from real displayed trades, front of the queue, 100-share lot, 1 s mark-out. Students beat random side (95% CI); vs DeepLOB within the noise of 4 days.", y=6.9)
 
 # ============================================================================================ 12 small model limits
-s = new_slide("A 60k-weight model leaves little to tune", "Small teacher, little data: not much for fancier methods to add", "Distillation")
-stat(s, 0.5, 1.6, 3.9, "61k", "weights in DeepLOB: little to compress or distil away")
-stat(s, 4.72, 1.6, 3.9, "3 days", "of training data, one market regime", color=RED)
-stat(s, 8.94, 1.6, 3.9, "≤ 0.3", "accuracy points between the best and worst method", color=GOLD)
-text(s, 0.5, 3.3, 12.33, 1.6, ["A much bigger model would likely just overfit a few days of one regime",
-                               "Distillation helps by cleaning noisy labels, not with 'dark knowledge'"], size=17, bullet=True, space=10)
-box(s, 0.5, 4.75, 12.33, 1.0, PANEL)
-text(s, 0.7, 4.87, 11.9, 0.8, [[("So: ", {"bold": True, "color": NAVY}), ("try it on a much bigger model, a live trading ensemble.", {})]], size=18)
+def nasdaq_column(s, x, w):
+    header_bar(s, x, 1.5, w, "Nasdaq order book (this project)")
+    text(s, x, 1.95, w, 3.4, ["DeepLOB: only 61k weights, little to compress or distil away",
+                              "Trained on 3 days of one market regime",
+                              "Trees (LightGBM) are just as accurate, and not yet optimised: 27 µs is a Python call, compiled trees would be far faster",
+                              "Bigger deep models would likely just overfit: not enough days to pay off"], size=15, bullet=True, space=8)
+
+if not (PRIV / "kalshi_slides.py").exists():
+    s = new_slide("A 60k-weight model leaves little to tune", "Small teacher, little data: not much for fancier methods to add", "Distillation")
+    nasdaq_column(s, 0.5, 12.33)
 
 # ============================================================================================ Kalshi section (private)
 if (PRIV / "kalshi_slides.py").exists():
