@@ -212,6 +212,66 @@ def race_gif():
     print("wrote race.gif")
 
 
+# ------------------------------------------------------------------------------------------------ order book (illustrative)
+def book():
+    asks = [(100.05, 900), (100.04, 650), (100.03, 1200), (100.02, 500), (100.01, 300)]
+    bids = [(100.00, 400), (99.99, 700), (99.98, 1100), (99.97, 600), (99.96, 850)]
+    fig, ax = plt.subplots(figsize=(6.4, 4.6), dpi=200)
+    for p_, q in asks:
+        ax.barh(p_, q, height=0.0078, color="#E8A09E", edgecolor=RED, lw=1.2)
+        ax.text(q + 25, p_, f"{q}", va="center", fontsize=10, color=MUTED)
+    for p_, q in bids:
+        ax.barh(p_, q, height=0.0078, color="#9FD3B5", edgecolor=GREEN, lw=1.2)
+        ax.text(q + 25, p_, f"{q}", va="center", fontsize=10, color=MUTED)
+    ax.set_yticks([p_ for p_, _ in asks + bids]); ax.set_yticklabels([f"${p_:.2f}" for p_, _ in asks + bids], fontsize=11)
+    ax.set_xlim(0, 2300); ax.set_ylim(99.953, 100.062)
+    ax.set_xlabel("shares waiting at each price")
+    for sd in ("top", "right"):
+        ax.spines[sd].set_visible(False)
+    ax.annotate("best ask $100.01:\nlowest price anyone will sell at", xy=(300, 100.01), xytext=(1330, 100.022), fontsize=11, color=RED,
+                arrowprops=dict(arrowstyle="->", color=RED))
+    ax.annotate("best bid $100.00:\nhighest price anyone will buy at", xy=(400, 100.0), xytext=(1330, 99.982), fontsize=11, color=GREEN,
+                arrowprops=dict(arrowstyle="->", color=GREEN))
+    ax.annotate("", xy=(-60, 100.01), xytext=(-60, 100.0), annotation_clip=False, arrowprops=dict(arrowstyle="<->", color=NAVY, lw=1.6))
+    ax.text(2290, 100.0062, "spread = 1¢,  mid = $100.005", ha="right", va="bottom", fontsize=12, color=NAVY, fontweight="bold")
+    ax.axhline(100.005, color=NAVY, lw=1, ls="--")
+    ax.text(1330, 100.047, "SELL orders (asks)", fontsize=13, color=RED, fontweight="bold", va="center")
+    ax.text(1330, 99.962, "BUY orders (bids)", fontsize=13, color=GREEN, fontweight="bold", va="center")
+    fig.tight_layout(); fig.savefig(OUT / "book.png"); print("wrote book.png")
+
+
+# ------------------------------------------------------------------------------------------------ 4 untouched days, cumulative PnL
+def pnl4day():
+    D = json.loads((REPO / "results" / "pnl" / "blocks_front.json").read_text())
+    keys = [tuple(k) for k in D["keys"]]
+    slots = sorted({(d, i) for d, _, i in keys})
+    ix = {s_: j for j, s_ in enumerate(slots)}
+    days = sorted({d for d, _ in slots})
+    show = [("raw_conv", "Mini-DeepLOB (1.5 µs)", GOLD, "-"), ("mlp_kd", "Feature MLP (0.5 µs)", BLUE, "-"), ("lgbm", "LightGBM (27 µs)", GREEN, "-"),
+            ("deeplob", "DeepLOB (1.76 ms)", RED, "-"), ("random", "Random side", "#A6A6A6", "--"), ("none", "No model (always quote)", "#595959", "--")]
+    fig, ax = plt.subplots(figsize=(6.6, 4.4), dpi=200); style(ax)
+    for m, lab, c, ls in show:
+        v = np.zeros(len(slots))
+        for (d, _, i), x in zip(keys, D["pnl"][m]):
+            v[ix[(d, i)]] += x
+        cv = np.r_[0, np.cumsum(v)] / 1000
+        ax.plot(np.arange(len(cv)), cv, color=c, ls=ls, lw=2.4 if ls == "-" else 1.6, label=f"{lab}: {cv[-1]:+.1f}k")
+    for k, d in enumerate(days):
+        j0 = min(ix[(d, i)] for dd, i in slots if dd == d)
+        if k: ax.axvline(j0, color=GRID, lw=1.2)
+        ax.text(j0 + 0.5, ax.get_ylim()[1] if k else 0, "", fontsize=1)
+    ax.axhline(0, color=INK, lw=0.8)
+    yl = ax.get_ylim()
+    for d in days:
+        js = [ix[(d, i)] for dd, i in slots if dd == d]
+        ax.text((min(js) + max(js) + 1) / 2, yl[1], {"2025-12-16": "Dec 16", "2025-12-17": "Dec 17", "2025-12-18": "Dec 18", "2026-06-12": "Jun 12"}.get(d, d),
+                ha="center", va="bottom", fontsize=10, color=MUTED)
+    ax.set_xticks([]); ax.set_xlabel("trading time: 4 untouched days, QQQ + PYPL + NVDA")
+    ax.set_ylabel("cumulative PnL ($ thousands)")
+    ax.legend(loc="upper left", fontsize=9, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
+    fig.tight_layout(); fig.savefig(OUT / "pnl4day.png"); print("wrote pnl4day.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     todo = sys.argv[1:] or ["adverse", "speed", "deeplob", "race_gif"]
