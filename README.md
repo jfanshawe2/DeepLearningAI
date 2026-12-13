@@ -2,7 +2,7 @@
 
 STAT UN3108: Applied Deep Learning and AI, Columbia University, Fall 2026
 
-**Group members:** Jack Fanshawe (add others)
+**Group member:** Jack Fanshawe (sole member)
 
 ## 1. Introduction
 
@@ -34,7 +34,8 @@ Kalshi BTC live-trading replay (the demo shown in the presentation): open `demo/
 | `code/` | Re-implementation code, configs, and scripts |
 | `data/` | Datasets, or a README on how to obtain them |
 | `results/` | Generated figures, tables, and logs |
-| `poster/` | Poster PDF (`poster_v4.pdf`, 36 × 24 in; v1-v3 earlier drafts), HTML sources and poster-sized figures (`figures/`, made with `POSTER=1`) |
+| `poster/` | PDF of the slides presented in class (`DistillationLearning_HFT_slides.pdf`) and shared figures (`figures/`) |
+| `slides/` | Deck builder (`build_deck.py`, `--public` for the repository version), figures (`make_figures.py`) and a previewer |
 | `report/` | PDF of the final two-page report |
 | `LICENSE` | MIT License |
 | `.gitignore` | Files ignored by Git |
@@ -63,7 +64,7 @@ Kalshi BTC live-trading replay (the demo shown in the presentation): open `demo/
 ## 6. Reproduction Steps
 
 ```bash
-git clone <repo-url> && cd DeepLearningAIProjet
+git clone https://github.com/jfanshawe2/DeepLearningAI.git && cd DeepLearningAI
 pip install -r requirements.txt
 export HFT_DATA_DIR=/path/to/external/drive/hft_data      # ~50 GB free needed for the raw week
 bash code/run_pipeline.sh                                  # download, parse, rebuild books, features
@@ -188,12 +189,38 @@ the back of the queue no model beats random. Write-up: [results/pnl_results.md](
 
 ## 8. Conclusion
 
-TODO: key takeaways and lessons learned.
+- **Reproduction:** DeepLOB's FI-2010 result (Table II) reproduces within 0.4-1.7 F1 points, including the paper's dip at k = 20.
+- **On recent Nasdaq data DeepLOB is accurate but slow:** 66.3% next-move accuracy, tied with LightGBM, at 1.76 ms per
+  forecast on one CPU core. 35% of mid moves come within 1 ms of a book update, so on 39% of moves the price has already
+  moved before DeepLOB answers.
+- **Distillation keeps the accuracy at ~1/1,000 of the latency:** a distilled 8.4k-weight Mini-DeepLOB reaches 66.5-66.7%
+  (above its teacher) in 1.5 µs in plain C, 0.6 µs pruned + int8. Of the methods tried, only those that give the student
+  more probability information help (soft labels, teacher-labelled extra data, FitNets); temperature, logit matching and
+  born-again add nothing, and a binary vs 3-class test shows the gain is label denoising, not "dark knowledge".
+- **Speed pays in the replay:** quoting only at spreads of 2+ ticks, the fast students out-earn DeepLOB on 4 untouched days
+  (+$19.7-22.8k vs +$12.8k, 1 lot, before fees); every model beats a random control (95% CI), students vs DeepLOB is within noise.
+- **Limits:** with a 61k-weight teacher and 3 training days there is little to distil; on a 36.6M-weight live trading
+  ensemble (Kalshi BTC, shown in the demo) the distilled 9M student keeps ~99% of forecast quality but trades worse, and
+  deciding every millisecond with the ensemble beats adding the student's faster cancels. Distil for speed when the signal
+  decays faster than the time you save.
+- **Lessons:** measure latency one forecast at a time on the target hardware; judge trading on fill quality (markouts)
+  rather than settled P&L, which is dominated by inventory luck over a few days; keep untouched days for the final check.
 
 ## 9. References
 
-1. TODO: original paper
-2. TODO: tools, datasets, frameworks
+1. Z. Zhang, S. Zohren, S. Roberts. DeepLOB: Deep convolutional neural networks for limit order books. *IEEE Transactions on Signal Processing* 67(11), 2019. arXiv:1808.03668.
+2. A. Ntakaris, M. Magris, J. Kanniainen, M. Gabbouj, A. Iosifidis. Benchmark dataset for mid-price forecasting of limit order book data with machine learning methods (FI-2010). *Journal of Forecasting* 37(8), 2018.
+3. G. Hinton, O. Vinyals, J. Dean. Distilling the knowledge in a neural network. arXiv:1503.02531, 2015.
+4. C. Buciluă, R. Caruana, A. Niculescu-Mizil. Model compression. *KDD*, 2006.
+5. J. Ba, R. Caruana. Do deep nets really need to be deep? *NeurIPS*, 2014.
+6. A. Romero et al. FitNets: Hints for thin deep nets. *ICLR*, 2015.
+7. T. Furlanello et al. Born-again neural networks. *ICML*, 2018.
+8. J. Frankle, M. Carbin. The lottery ticket hypothesis: Finding sparse, trainable neural networks. *ICLR*, 2019.
+9. S. T. Sreenivas et al. LLM pruning and distillation in practice: The Minitron approach. arXiv:2408.11796, 2024.
+10. G. Ke et al. LightGBM: A highly efficient gradient boosting decision tree. *NeurIPS*, 2017.
+11. A. Paszke et al. PyTorch: An imperative style, high-performance deep learning library. *NeurIPS*, 2019.
+12. ONNX Runtime (Microsoft), https://onnxruntime.ai.
+13. Nasdaq TotalView-ITCH 5.0 specification and sample data, https://www.nasdaqtrader.com.
 
 ## 10. Acknowledgements
 
