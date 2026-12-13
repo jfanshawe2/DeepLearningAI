@@ -292,9 +292,9 @@
       text(`${f(m10b)} / ${f(m1b)}`, x + 975, y, { s: 14, c: COL.ink2, w: best ? 800 : 400 });
     });
     const yb = y0 + 30 + T.length * 31 + 18;
-    [["Native 1 ms ensemble is best", "joins and cancels every millisecond: best settled and fills on the 1 ms data, on both days"],
+    [["Native 1 ms ensemble is best", "joins and cancels every millisecond: best 2-day settled P&L and fill quality on the 1 ms data"],
      ["A separate cancel channel hurts", "on top of native 1 ms, with either model's cancels: the student's speed is not needed"],
-     ["Ensemble beats student on fill quality", "in every like-for-like pair; the student's higher settled figures are inventory luck"]].forEach(([h, b], k) => {
+     ["Ensemble beats student on fill quality", "in most like-for-like pairs (native 1 ms, 2 days: +7.7% vs +0.7% at 10 s); higher student settled figures are inventory luck"]].forEach(([h, b], k) => {
       text(h + ": ", x, yb + k * 26, { w: 800, s: 15, c: "#fff" }); ctx.font = FONT(800, 15); const wd = ctx.measureText(h + ": ").width;
       text(b, x + wd, yb + k * 26, { s: 15, c: COL.ink }); });
   }
