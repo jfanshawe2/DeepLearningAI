@@ -176,6 +176,7 @@ N[0] += 1
 box(s, 0, 0, 13.333, 7.5, NAVY)
 text(s, 0, 2.55, 13.333, 1.3, "Distillation Learning for HFT", size=54, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER)
 text(s, 0, 4.0, 13.333, 0.6, "Jack Fanshawe", size=24, color=PALE, align=PP_ALIGN.CENTER)
+text(s, 0, 4.7, 13.333, 0.5, "github.com/jfanshawe2/DeepLearningAI", size=18, color=ORANGE, align=PP_ALIGN.CENTER)
 
 # ============================================================================================ 2 the order book
 s = new_slide("How a market maker makes money", "The order book: resting buy orders (bids) and sell orders (asks)", "Background")
