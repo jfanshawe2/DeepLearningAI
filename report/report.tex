@@ -1,0 +1,239 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{../slides/figures/}{../results/}}
+\setlength{\textfloatsep}{6pt}
+\setlength{\floatsep}{6pt}
+
+\begin{document}
+
+\title{Distillation Learning for HFT:\\ Making DeepLOB Fast Enough to Trade}
+\author{\IEEEauthorblockN{Jack Fanshawe}
+\IEEEauthorblockA{STAT UN3108 Applied Deep Learning and AI, Columbia University, Fall 2026\\
+Code: \url{https://github.com/jfanshawe2/DeepLearningAI}}}
+\maketitle
+
+\begin{abstract}
+I reproduce DeepLOB's FI-2010 result and then ask whether it is fast enough to use in market making. On recent Nasdaq
+data it is as accurate as gradient-boosted trees but takes 1.76~ms per forecast on a CPU core, and 39\% of price moves
+happen before it answers. Distilling it into an 8.4k-weight student keeps the accuracy (66.7\% vs 66.3\%) at
+1.5~\textmu s, about 1/1,000 of the latency, and in a replayed market the fast students earn more than DeepLOB on 3 of 4 untouched days.
+\end{abstract}
+
+\section{Introduction}
+A market maker posts a bid and an ask and hopes to earn the spread, but its resting quotes get filled mostly when the
+price is about to move against it (adverse selection), because faster traders react to new information first. A model
+that forecasts the next move lets the maker pull or move a quote in time, but only if the forecast arrives before the
+move. DeepLOB by Zhang, Zohren and Roberts \cite{deeplob} is the standard deep model for this: it reads the last 100
+order-book updates as an image through convolutions, an inception module and an LSTM, and its contribution is learning
+features from the raw book rather than hand-made ones. The paper also argues it is fast enough for high-frequency
+trading. I test that claim and use knowledge distillation \cite{hinton,bucila} to build students that are.
+
+\section{Chosen Result}
+I reproduce the paper's Table~II: DeepLOB on FI-2010 \cite{fi2010} in Setup~2 at horizons $k=10,20,50$, weighted F1
+83.40, 72.82 and 80.35\%. It is the paper's headline evidence that a deep model on the raw book beats feature-based
+models, and I needed it to trust DeepLOB as a teacher. I also check Table~III, the 0.253~ms forward time behind the
+speed claim.
+
+\section{Methodology}
+\textbf{Reproduction.} I re-implemented DeepLOB in PyTorch \cite{pytorch} from the paper and the authors' code (three
+convolution blocks of 16 filters, an inception module and a 64-unit LSTM; 61,555 weights with the 3-class output),
+trained with Adam (learning rate 0.01, $\epsilon=1$), batch 32 and early stopping with patience 20, and report
+weighted F1 over 3 seeds.
+
+\textbf{Nasdaq extension.} I rebuilt the full order book from raw Nasdaq TotalView-ITCH messages \cite{itch} for QQQ (a
+liquid ETF) and two single stocks of different liquidity, PYPL and NVDA, and predict the direction of the next
+mid-price change at every book update. Splits are in Table~\ref{tab:data}: every choice was made on the validation day,
+the test day was reported once, and the untouched days (3.2M rows) were scored only at the end. The teachers are
+DeepLOB and LightGBM \cite{lgbm} on 34 hand-made order-flow features. The students are a Feature MLP (4,654 weights)
+and Mini-DeepLOB (8,414 weights; small convolutions over the last 10 updates $\times$ top 5 levels, plus the features),
+trained on $L=\alpha\,\mathrm{CE}(y,p_s)+(1-\alpha)\,\mathrm{CE}(p_t,p_s)$ with $\alpha=0.5$, where $y$ is the real
+outcome and $p_t$ the teacher's probability. I also tested temperature, logit matching, FitNets \cite{fitnets},
+born-again students \cite{bornagain}, teacher-labelled extra data, lottery-ticket pruning \cite{lottery}, int8, quantisation-aware
+training \cite{qat} and a binary vs 3-class task. Latency is one forecast at a time on one CPU core (Apple M1 Max), with the
+students in plain C.
+
+\textbf{Trading replay.} On the untouched days only, a maker quotes one 100-share lot at the best bid and ask and pulls
+the side its model expects to lose on, after the model's own latency. Fills come from real displayed trades (front of
+the queue), each fill is scored at the mid 1~s later, and there are no fees. Two rules were set on Dec~11 for every
+model: quote only when the spread is at least 2 ticks, and a confidence threshold (zero for every model). Intervals are 95\% from a paired 30-minute block bootstrap.
+
+\textbf{Kalshi extension.} To try distillation on a much larger model I used a live trading system on Kalshi, a US
+exchange whose 15-minute bitcoin contracts pay \$1 if bitcoin ends the window above a strike. Its forecaster is an
+ensemble of 12 deep networks (temporal convolutions and transformers, 36.6M weights) and 6 tree models, predicting the
+contract price 1--60~s ahead from the order book and bitcoin price feeds. The student is one 9M-weight transformer with
+the same inputs, trained on the ensemble's forecast mixed with real outcomes. The market's behaviour shifts quickly,
+so the live models are retrained often, which is slow with 12 networks. Forecast quality is the information
+coefficient (IC), the rank correlation between the 1~s forecast and the move that followed. Trading is replayed with
+the live strategy and scored on fill quality: the price move over the 1~s or 10~s after each fill, in our favour, as
+\% of a \$600 account. The strategy re-decides its quotes on a 5~ms grid or every millisecond, can send separate 1~ms
+cancels from a faster model, and has an exit rule (fitted on Nov~22--23) that closes positions the 30~s forecast is
+against.
+
+\begin{table*}[t]
+\caption{Data, splits and metrics. Every reported number comes from the last column, which no model or setting saw}
+\label{tab:data}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.3cm}p{3.4cm}p{3.5cm}p{2.4cm}p{3.4cm}p{1.6cm}@{}}
+\toprule
+Experiment & Data & Trained on & Choices made on & Reported on & Metric \\
+\midrule
+DeepLOB reproduction & FI-2010: 5 Finnish stocks, Nasdaq Nordic, June 2010 & days 1--7 (first 80\%) & last 20\% of days 1--7 & days 8--10 & weighted F1 \\
+Nasdaq forecasting & QQQ, PYPL, NVDA, Nasdaq TotalView-ITCH & Dec 8--10 2025 & Dec 11 & test: Dec 12; untouched: Dec 16--18 2025, Jun 12 2026 & accuracy, latency \\
+Nasdaq trading replay & same 3 stocks & models above & 2-tick rule, threshold on Dec 11 & untouched days only & \$/day, 1 s markout \\
+Kalshi forecasting & BTC 15-min contracts, 103 days of tick data & ensemble: to Nov 25; student: Aug 14--Nov 25 & Nov 27--28 (early stopping) & Nov 29, Nov 30 & 1 s IC (Spearman) \\
+Kalshi fine-tuning & same, newest days & one ensemble member (to Nov 25), adapted on Nov 27 / Nov 27--28 & -- & Nov 28 / Nov 29 & 1 s IC \\
+Kalshi trading & Nov 29 (91 markets), Nov 30 morning (51), 1 ms data & exit rule fitted Nov 22--23 & -- & Nov 29, Nov 30 & 10 s / 1 s markouts \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\caption{Nasdaq next-move accuracy and latency (binary output)}
+\label{tab:nasdaq}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Weights & Test & Untouched & Latency \\
+\midrule
+DeepLOB (teacher) & 61,490 & 66.3\% & 65.8\% & 1,764 \textmu s \\
+LightGBM (teacher) & 386 trees & 66.3\% & 65.9\% & 27 \textmu s \\
+Feature MLP, no teacher & 4,654 & 65.7\% & 65.1\% & 0.49 \textmu s \\
+Feature MLP, distilled & 4,654 & 66.2\% & 65.7\% & 0.49 \textmu s \\
+Mini-DeepLOB, distilled & 8,414 & 66.5\% & 65.8\% & 1.53 \textmu s \\
+\ \ + teacher-labelled data & 8,414 & \textbf{66.7\%} & \textbf{66.2\%} & 1.53 \textmu s \\
+\ \ pruned + int8 & $<$8,414 & 66.5\% & -- & 0.58 \textmu s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\textbf{Reproduction.} I get weighted F1 82.08, 72.38 and 78.62\% (3 seeds) against the paper's 83.40, 72.82 and
+80.35\%, within 0.4--1.7 points and including the paper's odd dip at $k=20$. The authors' code ships decimal-precision
+files while the paper used z-scores; z-scores add 0.50 points at $k=20$, matching the paper, but only 0.26 of the
+1.32-point gap at $k=10$ ($k=50$ was not re-run). Seeds move F1 by 0.3--1.0 points and the paper does not give its validation split. The speed claim does not hold up: my batched GPU throughput (0.19~ms per prediction) matches the
+paper's 0.253~ms, so Table~III is throughput, but a trader forecasts one update at a time, where DeepLOB takes
+1.76~ms on a CPU core (0.49~ms optimised in ONNX Runtime).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{speed_deeplob.png}
+\caption{Time from a book update to the next mid move (Nasdaq, untouched days). 35\% of moves come within 1~ms; 39\%
+are gone before DeepLOB answers.}
+\label{fig:speed}
+\end{figure}
+
+\textbf{DeepLOB on Nasdaq is accurate but too slow.} It reaches 66.3\% (61,490 weights with a binary output), tied
+with LightGBM; each move is mostly noise, so about 66\% is close to the ceiling. Fig.~\ref{fig:speed} shows the
+problem: 35\% of moves come within 1~ms of a book update, and those are the most predictable ones (80\% accuracy), so
+on 39\% of moves the price has already moved before DeepLOB answers.
+
+\textbf{Distillation keeps the accuracy at 1/1,000 of the latency} (Table~\ref{tab:nasdaq}). Soft labels lift both
+students by 0.4--0.5 points over the same network trained alone, and teacher-labelled extra data lifts Mini-DeepLOB
+to 66.7\% (66.2\% untouched), above its teacher. FitNets adds 0.12 points; temperature, logit matching and born-again
+students add nothing. The gain is larger with 2 classes than with 3, and temperature barely matters, so the student
+is not learning ``dark knowledge'' about wrong classes: distillation works by replacing a noisy 0/1 outcome with the
+teacher's cleaner probability. The methods that help are the ones that give the student more of that probability. Compression is nearly free: pruning to 17--21\% of the weights and int8 cost at most 0.07 points, and
+quantisation-aware training added nothing.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{pnl_ci.png}
+\caption{Replayed market making on the 4 untouched days (2-tick rule, 1 lot, before fees). (a) Cumulative PnL.
+(b) Mean \$ per day with 95\% intervals; the bottom two rows are the paired differences between each student and
+DeepLOB.}
+\label{fig:pnl}
+\end{figure*}
+
+\textbf{Speed pays in the replay, with wide intervals.} Quoting both sides with no model loses money even with
+the 2-tick rule, \$35.6k over the four days (Fig.~\ref{fig:pnl}a). With a model every strategy is
+profitable: Mini-DeepLOB +\$22.8k
+and the Feature MLP +\$19.7k against DeepLOB's +\$12.8k. Fig.~\ref{fig:pnl}b puts intervals on this. Every model's gain
+over the random-side control is clearly above zero. The students' lead over DeepLOB (+\$1.7--2.5k per day) is not:
+its interval includes zero, because one busy day (Jun~12) carries most of the profit and day-to-day swings are large.
+The latency simulator shows the cause directly. A decision-level simulator over the whole test day, which has no fill or queue noise (a correct pull before the move
+saves a tick, a wrong one costs half), gives DeepLOB 228 ticks per 1,000 decisions against 476 for the Feature MLP
+and 479 for Mini-DeepLOB at almost the same accuracy. The replay agrees in direction: both students beat DeepLOB on 3
+of the 4 days, and DeepLOB itself earns more when made faster (+\$19.3k at 0.49~ms in ONNX vs +\$12.8k). I read the gap
+as real, since its cause is measured on every decision, but four days are not enough to measure its size.
+
+\textbf{Challenges and iteration.} A 1--10~s time-grid target carried almost no signal, so I moved to event time; a
+features-only student could not absorb DeepLOB's edge, so it got a raw-book window; PyTorch overhead (10--22~\textmu s)
+led to a C runtime; and the base backtest lost money for every model until the 2-tick rule. After a drive failure I
+rebuilt everything from the raw files and reproduced every number to four decimals.
+
+\section{Reflections}
+\textbf{Small forecast gaps are big trading gaps.} On Kalshi the distilled student kept about 99\% of the
+ensemble's forecast quality (1~s IC 0.284 vs 0.288 on Nov~29, never used in training), yet its fills were worse. My reading is that the easy predictions
+are crowded: every fast participant sees the obvious move, so a maker quoting on it is not filled or is picked off
+first, and the edge sits in the harder, marginal cases where a more expressive model pays. Two test days give wide
+intervals (paired bootstrap over markets): on Nov~29 the ensemble's 10~s fill quality
+beat the student's by 10.7 points of the account [0.5, 21.6] with both deciding every millisecond, while on the weaker
+Nov~30 morning the student was ahead by 3.6 points, inside the noise.
+
+\textbf{Ensembles are hard to beat.} The ensemble weights its 12 deep networks equally (80\% in total, the trees
+20\%). Their errors are partly independent, so averaging cancels some of the noise, and one network, even one trained
+to copy the ensemble, has to be very good to match it; simple equal-weight averages are known to be hard to beat
+\cite{smithwallis}.
+
+\textbf{Fine-tuning on the latest data did not work.} Because full retrains of 12 networks are slow, I tried
+adapting one of the ensemble's 9M transformers (trained to Nov~25) to the newest days instead. Adapting on Nov~27 and testing on Nov~28, every method lost 1~s IC against the frozen model
+(0.3033): training only the output head 0.2928, LoRA \cite{lora} (rank 8) 0.2815, full fine-tuning 0.2756; adapting on Nov~27--28 and testing on
+Nov~29, none beat frozen either (0.2828 vs 0.2648--0.2766). An IC around 0.3 is already hard to reach, and one noisy day pulls the weights towards that day rather than
+anything new. DeepLOB showed the same: pre-training on 16 other stocks then fine-tuning gave 66.06\% vs 66.26\% (3 seeds each) from
+scratch.
+
+\textbf{Latency matters down to a level, and the level depends on the market.} On Nasdaq latency decides the result: the signal decays in milliseconds, so DeepLOB's 1.76~ms costs more than its accuracy is worth.
+On Kalshi I could test it directly. On the 1~ms windows, with an earlier version of the strategy, adding 1~ms cancels
+improved 10~s fill quality by 3.0 points of the account, but speeding those cancels up from 2.3 to 1.6~ms added only
+0.6 points [$-1.1$, 2.8], and swapping which model sent them at the same latency changed it by 0.1. Race fills (cancel
+sent, trade first) are a quarter of the contracts and carry almost the whole loss ($-1.5$ to $-1.9$\textcent{} per
+contract at 10~s vs about +0.1\textcent{} for the rest), yet the 0.7~ms changed neither their share ($-0.05$ points
+[$-0.8$, 0.6]) nor their cost. The simulator does not flag fills that land while a 1~ms cancel is in flight, the
+window the 0.7~ms changes, so a small effect there cannot be ruled out.
+Below about a millisecond, latency stopped mattering there while accuracy still did. Speed at
+the strategy level still counted: for the ensemble, deciding every millisecond rather than on a 5~ms grid improved
+10~s fill quality by 12.3 points over both days [$-1.9$, 26.3], and adding the student's cancels on top made it worse
+by 6.8 points [0.1, 14.4]. Distilling for speed pays only when the signal decays within the latency you save.
+
+\textbf{You need something to distil.} DeepLOB has 61k weights, I had three days of data, and LightGBM on hand-made
+features was just as accurate. With signals that simple, a tree model wins on accuracy and is already fast, and a
+bigger deep teacher would likely overfit one regime. Distillation paid off as a speed tool, not an accuracy tool; it
+needs a teacher that has learnt more than the features already say.
+
+\textbf{Other lessons.} Measure latency one forecast at a time on the target hardware, and judge trading on fill quality rather than settled profit, which over a few days
+is dominated by inventory luck: none of the settled-profit differences on Kalshi has an interval clear of zero. Future
+work: more trading days to size the gaps, a larger raw-book student (it was still improving with size) and FPGA-class
+deployment.
+
+\begin{thebibliography}{13}
+\footnotesize
+\bibitem{deeplob} Z.~Zhang, S.~Zohren, S.~Roberts, ``DeepLOB: Deep convolutional neural networks for limit order
+books,'' \emph{IEEE Trans. Signal Processing}, vol.~67, no.~11, pp.~3001--3012, 2019.
+\bibitem{fi2010} A.~Ntakaris, M.~Magris, J.~Kanniainen, M.~Gabbouj, A.~Iosifidis, ``Benchmark dataset for mid-price
+forecasting of limit order book data with machine learning methods,'' \emph{J. Forecasting}, vol.~37, no.~8, pp.~852--866, 2018.
+\bibitem{hinton} G.~Hinton, O.~Vinyals, J.~Dean, ``Distilling the knowledge in a neural network,'' arXiv:1503.02531, 2015.
+\bibitem{bucila} C.~Buciluă, R.~Caruana, A.~Niculescu-Mizil, ``Model compression,'' in \emph{Proc. KDD}, 2006.
+\bibitem{fitnets} A.~Romero et al., ``FitNets: Hints for thin deep nets,'' in \emph{Proc. ICLR}, 2015.
+\bibitem{bornagain} T.~Furlanello et al., ``Born-again neural networks,'' in \emph{Proc. ICML}, 2018.
+\bibitem{lottery} J.~Frankle, M.~Carbin, ``The lottery ticket hypothesis: Finding sparse, trainable neural networks,''
+in \emph{Proc. ICLR}, 2019.
+\bibitem{qat} B.~Jacob et al., ``Quantization and training of neural networks for efficient integer-arithmetic-only
+inference,'' in \emph{Proc. CVPR}, 2018.
+\bibitem{lora} E.~J.~Hu et al., ``LoRA: Low-rank adaptation of large language models,'' in \emph{Proc. ICLR}, 2022.
+\bibitem{smithwallis} J.~Smith, K.~F.~Wallis, ``A simple explanation of the forecast combination puzzle,''
+\emph{Oxford Bull. Econ. Stat.}, vol.~71, no.~3, 2009.
+\bibitem{lgbm} G.~Ke et al., ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Proc.
+NIPS}, 2017.
+\bibitem{pytorch} A.~Paszke et al., ``PyTorch: An imperative style, high-performance deep learning library,'' in
+\emph{Proc. NeurIPS}, 2019.
+\bibitem{itch} Nasdaq, ``Nasdaq TotalView-ITCH 5.0 specification'' and historical sample data, nasdaqtrader.com.
+\end{thebibliography}
+
+\end{document}

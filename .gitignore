@@ -54,3 +54,6 @@ demo/private/
 demo/*
 !demo/kalshi/
 !demo/README.md
+
+# report build folder (drafts and LaTeX aux files)
+report/draft/
